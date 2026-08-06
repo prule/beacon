@@ -1,0 +1,11 @@
+{
+  "release": {
+    "tag": "ledger-v2.18.3",
+    "deployedAt": "2026-07-30T11:45:00.000Z"
+  },
+  "state": {
+    "overall": "green",
+    "ledgerLag": "0s",
+    "replicas": 3
+  }
+}

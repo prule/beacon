@@ -1,0 +1,95 @@
+# A Beacon configuration that points at the local mock server.
+#
+#   1. scripts/mock-server.sh          # serves mocks/ on http://127.0.0.1:8099
+#   2. Import / export config → Choose file… → this file
+#   3. Refresh — every application should report UP with a version
+#   4. scripts/mock-toggle.sh checkout down   # then refresh again to see the down state
+#
+# Change the port here too if you start the server with --port.
+version: 1
+
+settings:
+  layout: grid            # grid | table
+  groupBy: environment    # environment | team | group
+  notifyOnDown: true
+  timeoutSeconds: 5
+
+implementations:
+  - id: custom.ledger
+    name: Ledger status v2
+    engine: json
+    isBuiltIn: false
+    summary: Saved mapping for the legacy ledger endpoints.
+    hint: mappings come from the saved implementation
+    defaultVersionPath: /status
+    defaultHealthPath: /status
+    mappingIsPerApplication: false
+    mapping:
+      versionJSONPath: $.release.tag
+      healthJSONPath: $.state.overall
+      upValues:
+        - green
+        - live
+      degradedValues:
+        - amber
+        - partial
+      downValues:
+        - red
+        - halted
+
+applications:
+  # Spring Boot Actuator — mocks/checkout/actuator/{health,info}
+  - id: 3B7B2E3F-0001-4A00-9000-000000000001
+    name: Checkout API
+    baseURL: "http://127.0.0.1:8099/checkout"
+    environment: Production
+    team: Payments
+    group: Tier 1
+    implementationID: builtin.actuator
+    versionPath: /actuator/info
+    healthPath: /actuator/health
+    versionJSONPath: ""
+    healthJSONPath: ""
+    upValues: ""
+
+  # Plain text — mocks/storefront/version is the version, the HTTP status is the health.
+  - id: 3B7B2E3F-0002-4A00-9000-000000000002
+    name: Web Storefront
+    baseURL: "http://127.0.0.1:8099/storefront"
+    environment: Production
+    team: Web
+    group: Tier 2
+    implementationID: builtin.plain
+    versionPath: /version
+    healthPath: /health
+    versionJSONPath: ""
+    healthJSONPath: ""
+    upValues: ""
+
+  # Generic JSON — the JSONPaths live on the application.
+  - id: 3B7B2E3F-0003-4A00-9000-000000000003
+    name: Search Indexer
+    baseURL: "http://127.0.0.1:8099/search"
+    environment: Staging
+    team: Platform
+    group: Tier 2
+    implementationID: builtin.json
+    versionPath: /info
+    healthPath: /health
+    versionJSONPath: $.build.version
+    healthJSONPath: $.status
+    upValues: "UP, ok, healthy"
+
+  # Custom implementation — the mapping lives on custom.ledger above.
+  - id: 3B7B2E3F-0004-4A00-9000-000000000004
+    name: Payments Ledger
+    baseURL: "http://127.0.0.1:8099/ledger"
+    environment: Staging
+    team: Payments
+    group: Tier 1
+    implementationID: custom.ledger
+    versionPath: /status
+    healthPath: /status
+    versionJSONPath: ""
+    healthJSONPath: ""
+    upValues: ""

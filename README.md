@@ -17,6 +17,34 @@ swift build && swift run        # runs without a bundle (no menu-bar item, no no
 
 Only the Command Line Tools are required; there is no Xcode project.
 
+## Try it locally
+
+`mocks/` holds static payloads for four fake services — one per implementation — so the whole
+board can be exercised with no network access.
+
+```bash
+scripts/mock-server.sh                    # serves mocks/ on http://127.0.0.1:8099
+scripts/build-app.sh --run                # in another shell
+```
+
+Then **Import / export config → Choose file…** and pick `examples/local-mock-config.yaml`.
+Press `⌘R` and all four applications report UP with a version.
+
+Each URL path maps straight onto a file: `http://127.0.0.1:8099/checkout/actuator/health` is
+`mocks/checkout/actuator/health`. Use `--port` (or `BEACON_MOCK_PORT`) to move the server, and
+edit the `baseURL`s in the config to match.
+
+To simulate an outage, rename a service's fixtures away so the endpoints 404:
+
+```bash
+scripts/mock-toggle.sh checkout down      # ⌘R → Checkout API shows DOWN · HTTP 404
+scripts/mock-toggle.sh checkout up        # ⌘R → back to UP with its version
+scripts/mock-toggle.sh --all status       # what is currently up or down
+```
+
+No server restart is needed — files are resolved per request. `mocks/checkout/actuator/health.degraded`
+is an `OUT_OF_SERVICE` body you can copy over `health` to see the DEGRADED state.
+
 ## What's in the window
 
 - **Grid / Table** — the same data as a dense card grid or a compact table, switched from the
@@ -74,6 +102,7 @@ supported.
 - `last-results.json` — the most recent result per application, so the board is populated at launch
 
 `examples/sample-config.yaml` is a commented starting point; load it from the import sheet.
+`examples/local-mock-config.yaml` does the same for the local mock server (see **Try it locally**).
 
 ## Layout
 

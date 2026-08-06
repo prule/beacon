@@ -4,3 +4,6 @@ build/
 *.xcodeproj
 .swiftpm/
 .idea/workspace.xml
+
+# Mock fixtures parked by scripts/mock-toggle.sh while a service is "down".
+mocks/**/*.disabled
