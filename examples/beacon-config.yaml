@@ -1,0 +1,56 @@
+applications:
+  - baseURL: http://127.0.0.1:8099/checkout
+    environment: Production
+    group: ""
+    healthJSONPath: ""
+    healthPath: /actuator/health
+    id: 0A9EB4A2-E357-4F03-B4BA-0CD9EA4DC709
+    implementationID: builtin.actuator
+    name: Checkout
+    team: ""
+    upValues: ""
+    versionJSONPath: ""
+    versionPath: /actuator/info
+  - baseURL: http://127.0.0.1:8099/ledger
+    environment: Production
+    group: ""
+    healthJSONPath: $.state.overall
+    healthPath: /status
+    id: C7F311ED-64C6-4633-A7EE-49EFFE48B6DB
+    implementationID: builtin.json
+    name: Ledger
+    team: ""
+    upValues: UP, ok, healthy
+    versionJSONPath: $.release.tag
+    versionPath: /status
+  - baseURL: http://127.0.0.1:8099/search
+    environment: Production
+    group: ""
+    healthJSONPath: $.status
+    healthPath: /health
+    id: 759760AD-2D28-4C79-A4AF-375A58ABA69C
+    implementationID: builtin.json
+    name: Search
+    team: ""
+    upValues: UP, ok, healthy
+    versionJSONPath: $.build.version
+    versionPath: /info
+  - baseURL: http://127.0.0.1:8099/storefront
+    environment: Production
+    group: ""
+    healthJSONPath: ""
+    healthPath: /health
+    id: 5668D1EC-B07A-485C-AEF7-8DC530C83F53
+    implementationID: builtin.plain
+    name: Storefront
+    team: ""
+    upValues: ""
+    versionJSONPath: ""
+    versionPath: /version
+implementations: []
+settings:
+  groupBy: environment
+  layout: grid
+  notifyOnDown: true
+  timeoutSeconds: 5
+version: 1
