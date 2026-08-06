@@ -1,0 +1,164 @@
+import SwiftUI
+import AppKit
+import UniformTypeIdentifiers
+
+/// Export the whole configuration as JSON or YAML, and import one back.
+struct ImportExportSheet: View {
+    @EnvironmentObject private var store: AppStore
+    let onClose: () -> Void
+
+    @State private var format: ConfigCodec.Format = .json
+    @State private var merge = false
+    @State private var message: (text: String, ok: Bool)?
+
+    private var preview: String {
+        (try? store.exportConfig(as: format)) ?? "Could not render the configuration."
+    }
+
+    var body: some View {
+        SheetCard(width: 640) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Import / export config")
+                    .font(Theme.display(16))
+                    .foregroundStyle(Theme.ink)
+                Text("Applications, custom implementations and view settings travel together.")
+                    .font(Theme.ui(12))
+                    .foregroundStyle(Theme.muted)
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 18)
+            .padding(.bottom, 14)
+        } content: {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 9) {
+                    HStack(spacing: 12) {
+                        SectionLabel(text: "EXPORT")
+                        Spacer()
+                        Segmented(selection: $format, options: [(.json, "JSON"), (.yaml, "YAML")])
+                    }
+                    CodeBlock(text: preview, lineSpacing: 3)
+                        .frame(height: 240)
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.border, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                    HStack(spacing: 8) {
+                        Button("Copy to clipboard") { copy() }
+                            .buttonStyle(SecondaryButtonStyle(fontSize: 12))
+                        Button("Save file…") { saveFile() }
+                            .buttonStyle(SecondaryButtonStyle(fontSize: 12))
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 9) {
+                    SectionLabel(text: "IMPORT")
+                    HStack(spacing: 10) {
+                        Button("Choose file…") { openFile() }
+                            .buttonStyle(SecondaryButtonStyle(fontSize: 12))
+                        Button("Paste from clipboard") { pasteFromClipboard() }
+                            .buttonStyle(SecondaryButtonStyle(fontSize: 12))
+                        Spacer()
+                        Toggle("Merge into current config", isOn: $merge)
+                            .toggleStyle(.checkbox)
+                            .font(Theme.ui(12))
+                            .foregroundStyle(Theme.ink3)
+                    }
+                    Text(merge
+                         ? "New applications and implementations are appended; duplicates are skipped."
+                         : "The current configuration is replaced entirely.")
+                        .font(Theme.ui(11))
+                        .foregroundStyle(Theme.faint)
+                }
+
+                VStack(alignment: .leading, spacing: 9) {
+                    SectionLabel(text: "NOTIFICATIONS")
+                    Toggle("Notify when a service goes down", isOn: Binding(
+                        get: { store.settings.notifyOnDown },
+                        set: { store.settings.notifyOnDown = $0 }))
+                        .toggleStyle(.checkbox)
+                        .font(Theme.ui(12))
+                        .foregroundStyle(Theme.ink3)
+                    Text("Config file · \(store.configFileURL.path)")
+                        .font(Theme.mono(10))
+                        .foregroundStyle(Theme.faint)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 18)
+            .padding(.bottom, 22)
+        } footer: {
+            HStack {
+                if let message {
+                    HStack(spacing: 6) {
+                        StatusDot(state: message.ok ? .up : .down, size: 7)
+                        Text(message.text)
+                            .font(Theme.mono(11))
+                            .foregroundStyle(message.ok ? Theme.tone(.up).fg : Theme.tone(.down).fg)
+                            .lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 8)
+                Button("Done", action: onClose)
+                    .buttonStyle(SecondaryButtonStyle(horizontalPadding: 16, fontSize: 12))
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 12)
+        }
+    }
+
+    // MARK: - Actions
+
+    private func copy() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(preview, forType: .string)
+        message = ("Copied \(format.rawValue.uppercased()) to the clipboard", true)
+    }
+
+    private func saveFile() {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "beacon-config.\(format.fileExtension)"
+        panel.allowedContentTypes = format == .json ? [.json] : [UTType(filenameExtension: "yaml") ?? .plainText]
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try preview.write(to: url, atomically: true, encoding: .utf8)
+            message = ("Saved to \(url.lastPathComponent)", true)
+        } catch {
+            message = ("Could not save: \(error.localizedDescription)", false)
+        }
+    }
+
+    private func openFile() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.allowedContentTypes = [.json, .plainText, .yaml, UTType(filenameExtension: "yml") ?? .plainText]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            try store.importConfig(text, merge: merge)
+            message = ("Imported \(url.lastPathComponent)", true)
+        } catch {
+            message = (error.localizedDescription, false)
+        }
+    }
+
+    private func pasteFromClipboard() {
+        guard let text = NSPasteboard.general.string(forType: .string), !text.isEmpty else {
+            message = ("The clipboard is empty", false)
+            return
+        }
+        do {
+            try store.importConfig(text, merge: merge)
+            message = ("Imported from the clipboard", true)
+        } catch {
+            message = (error.localizedDescription, false)
+        }
+    }
+}
+
+private extension UTType {
+    static var yaml: UTType { UTType(filenameExtension: "yaml") ?? .plainText }
+}

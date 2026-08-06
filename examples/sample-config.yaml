@@ -1,0 +1,92 @@
+# A Beacon configuration you can load from Import / export config → Choose file…
+#
+# Every application names the implementation that knows how to read its responses.
+# Built-in implementation IDs: builtin.actuator, builtin.plain, builtin.json.
+version: 1
+
+settings:
+  layout: grid            # grid | table
+  groupBy: environment    # environment | team | group
+  notifyOnDown: true
+  timeoutSeconds: 5
+
+# Custom implementations map a response shape Beacon does not know about.
+implementations:
+  - id: custom.ledger
+    name: Ledger status v2
+    engine: json
+    isBuiltIn: false
+    summary: Saved mapping for the legacy ledger endpoints.
+    hint: mappings come from the saved implementation
+    defaultVersionPath: /status
+    defaultHealthPath: /status
+    mappingIsPerApplication: false
+    mapping:
+      versionJSONPath: $.release.tag
+      healthJSONPath: $.state.overall
+      upValues:
+        - green
+        - live
+      degradedValues:
+        - amber
+        - partial
+      downValues:
+        - red
+        - halted
+
+applications:
+  # Spring Boot Actuator — no JSONPath needed.
+  - id: 2A6A1D2E-0001-4A00-9000-000000000001
+    name: Checkout API
+    baseURL: "https://checkout.prod.internal"
+    environment: Production
+    team: Payments
+    group: Tier 1
+    implementationID: builtin.actuator
+    versionPath: /actuator/info
+    healthPath: /actuator/health
+    versionJSONPath: ""
+    healthJSONPath: ""
+    upValues: ""
+
+  # Plain text — the body is the version, the HTTP status is the health.
+  - id: 2A6A1D2E-0002-4A00-9000-000000000002
+    name: Web Storefront
+    baseURL: "https://www.example.com"
+    environment: Production
+    team: Web
+    group: Tier 2
+    implementationID: builtin.plain
+    versionPath: /version
+    healthPath: /health
+    versionJSONPath: ""
+    healthJSONPath: ""
+    upValues: ""
+
+  # Generic JSON — the JSONPaths live on the application.
+  - id: 2A6A1D2E-0003-4A00-9000-000000000003
+    name: Search Indexer
+    baseURL: "https://search.prod.internal"
+    environment: Production
+    team: Platform
+    group: Tier 2
+    implementationID: builtin.json
+    versionPath: /info
+    healthPath: /health
+    versionJSONPath: $.build.version
+    healthJSONPath: $.status
+    upValues: "UP, ok, healthy"
+
+  # Custom implementation — the mapping lives on the implementation.
+  - id: 2A6A1D2E-0004-4A00-9000-000000000004
+    name: Payments Ledger
+    baseURL: "https://ledger.prod.internal"
+    environment: Production
+    team: Payments
+    group: Tier 1
+    implementationID: custom.ledger
+    versionPath: /status
+    healthPath: /status
+    versionJSONPath: ""
+    healthJSONPath: ""
+    upValues: ""

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Expanded:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  body { margin: 0; background: #232529; font-family: Archivo, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: #d13a1d; text-decoration: none; }
+  a:hover { color: #a92c15; }
+  * { box-sizing: border-box; }
+</style>
+</helmet>
+<div style="min-height: 100vh; padding: 40px; display: flex; align-items: flex-start; justify-content: center; gap: 28px; background: #232529;">
+
+  <div style="width: 1200px; flex: none; position: relative; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 64px rgba(22,23,26,0.45), 0 2px 6px rgba(22,23,26,0.35); display: flex; flex-direction: column; height: 812px;">
+
+    <div style="display: flex; align-items: stretch; border-bottom: 1px solid #dde0e4; background: #f6f7f8; flex: none;">
+      <div style="width: 236px; flex: none; padding: 14px 16px; display: flex; align-items: center; gap: 8px; border-right: 1px solid #dde0e4;">
+        <div style="display: flex; gap: 8px; margin-right: 10px;">
+          <div style="width: 12px; height: 12px; border-radius: 999px; background: #ff5f57;"></div>
+          <div style="width: 12px; height: 12px; border-radius: 999px; background: #febc2e;"></div>
+          <div style="width: 12px; height: 12px; border-radius: 999px; background: #28c840;"></div>
+        </div>
+        <span style="font-family: 'Archivo Expanded', Archivo, sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 0.02em; color: #16171a;">Beacon</span>
+      </div>
+
+      <div style="flex: 1; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+        <div style="display: flex; align-items: baseline; gap: 12px;">
+          <span style="font-family: 'Archivo Expanded', Archivo, sans-serif; font-weight: 800; font-size: 17px; color: #16171a;">{{ scopeTitle }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; color: #6c7178; font-variant-numeric: tabular-nums;">{{ scopeSummary }}</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="display: flex; padding: 2px; background: #edeef1; border: 1px solid #dde0e4; border-radius: 8px; gap: 2px;">
+            <button onClick="{{ setGrid }}" style="{{ gridBtnStyle }}">Grid</button>
+            <button onClick="{{ setTable }}" style="{{ tableBtnStyle }}">Table</button>
+          </div>
+
+          <button onClick="{{ refresh }}" style="display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 13px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px;">↻</span>
+            Refresh all
+          </button>
+
+          <button onClick="{{ openAdd }}" style="display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; background: #ee4d2d; border: 1px solid #ee4d2d; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 13px; font-weight: 700; color: #ffffff; cursor: pointer;" style-hover="filter: brightness(0.94)">
+            <span style="font-size: 15px; line-height: 1;">+</span>
+            Add application
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex: 1; display: flex; min-height: 0;">
+
+      <div style="width: 236px; flex: none; border-right: 1px solid #dde0e4; background: #f6f7f8; padding: 14px 10px; display: flex; flex-direction: column; min-height: 0;">
+        <div style="flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 18px;">
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <div style="padding: 0 8px 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.11em; color: #969ca5;">VIEWS</div>
+            <sc-for list="{{ views }}" as="v" hint-placeholder-count="3">
+              <button onClick="{{ v.select }}" style="{{ v.style }}">
+                <span>{{ v.label }}</span>
+                <span style="{{ v.countStyle }}">{{ v.count }}</span>
+              </button>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <div style="padding: 0 8px 6px; display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.11em; color: #969ca5;">{{ groupHeading }}</span>
+              <button onClick="{{ cycleGroupBy }}" style="background: none; border: none; padding: 0; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: #6c7178; cursor: pointer;" style-hover="color: #ee4d2d">SWITCH</button>
+            </div>
+            <sc-for list="{{ sidebarGroups }}" as="g" hint-placeholder-count="4">
+              <button onClick="{{ g.select }}" style="{{ g.style }}">
+                <span>{{ g.label }}</span>
+                <span style="{{ g.countStyle }}">{{ g.count }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid #dde0e4; padding-top: 10px; display: flex; flex-direction: column; gap: 2px;">
+          <button onClick="{{ openImpl }}" style="display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 7px 8px; background: none; border: none; border-radius: 6px; font-family: Archivo, sans-serif; font-size: 13px; font-weight: 500; color: #4b4f56; text-align: left; cursor: pointer;" style-hover="background: #edeef1">
+            <span>Implementations</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #969ca5;">4</span>
+          </button>
+          <button style="display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 7px 8px; background: none; border: none; border-radius: 6px; font-family: Archivo, sans-serif; font-size: 13px; font-weight: 500; color: #4b4f56; text-align: left; cursor: pointer;" style-hover="background: #edeef1">
+            <span>Import / export config</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="flex: 1; min-width: 0; overflow: auto; background: #ffffff;">
+
+        <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 22px 24px 32px; display: flex; flex-direction: column; gap: 26px;">
+            <sc-for list="{{ groups }}" as="group" hint-placeholder-count="2">
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.13em; color: #34373c;">{{ group.label }}</span>
+                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #969ca5; font-variant-numeric: tabular-nums;">{{ group.summary }}</span>
+                  <div style="flex: 1; height: 1px; background: #edeef1;"></div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                  <sc-for list="{{ group.items }}" as="app" hint-placeholder-count="3">
+                    <div onClick="{{ app.open }}" style="{{ app.cardStyle }}">
+                      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                          <span style="font-family: Archivo, sans-serif; font-size: 14px; font-weight: 700; color: #16171a; letter-spacing: -0.005em;">{{ app.name }}</span>
+                          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6c7178; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ app.host }}</span>
+                        </div>
+                        <div style="{{ app.badgeStyle }}">
+                          <span style="{{ app.dotStyle }}"></span>
+                          {{ app.status }}
+                        </div>
+                      </div>
+
+                      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                          <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">VERSION</span>
+                          <span style="{{ app.versionStyle }}">{{ app.version }}</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 3px; align-items: flex-end; min-width: 0;">
+                          <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">ADAPTER</span>
+                          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; color: #4b4f56; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ app.impl }}</span>
+                        </div>
+                      </div>
+
+                      <div style="{{ app.footStyle }}">{{ app.footNote }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isTable }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 14px 0 32px;">
+            <div style="display: grid; grid-template-columns: 1.5fr 108px 1.1fr 1.4fr 1.6fr 96px; gap: 14px; padding: 0 24px 8px; border-bottom: 1px solid #dde0e4;">
+              <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">APPLICATION</span>
+              <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">HEALTH</span>
+              <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">VERSION</span>
+              <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">ADAPTER</span>
+              <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">BASE URL</span>
+              <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5; text-align: right;">CHECKED</span>
+            </div>
+            <sc-for list="{{ groups }}" as="group" hint-placeholder-count="2">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; padding: 14px 24px 6px;">
+                  <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.13em; color: #34373c;">{{ group.label }}</span>
+                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #969ca5; font-variant-numeric: tabular-nums;">{{ group.summary }}</span>
+                </div>
+                <sc-for list="{{ group.items }}" as="app" hint-placeholder-count="4">
+                  <div onClick="{{ app.open }}" style="{{ app.rowStyle }}">
+                    <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0;">
+                      <span style="font-size: 13px; font-weight: 600; color: #16171a;">{{ app.name }}</span>
+                      <span style="font-size: 11px; color: #969ca5;">{{ app.team }}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                      <span style="{{ app.dotStyle }}"></span>
+                      <span style="{{ app.rowStatusStyle }}">{{ app.status }}</span>
+                    </div>
+                    <span style="{{ app.rowVersionStyle }}">{{ app.version }}</span>
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #4b4f56; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ app.impl }}</span>
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6c7178; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ app.host }}</span>
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #969ca5; text-align: right; font-variant-numeric: tabular-nums;">{{ app.checked }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+
+    <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; inset: 0; z-index: 20; background: rgba(22,23,26,0.55); display: flex; align-items: flex-start; justify-content: center; padding: 46px 0 30px;">
+        <div style="width: 640px; max-height: 100%; background: #ffffff; border-radius: 12px; box-shadow: 0 26px 60px rgba(22,23,26,0.4); display: flex; flex-direction: column; overflow: hidden;">
+          <div style="padding: 18px 22px 14px; border-bottom: 1px solid #edeef1;">
+            <div style="font-family: 'Archivo Expanded', Archivo, sans-serif; font-weight: 800; font-size: 16px; color: #16171a;">Add application</div>
+            <div style="margin-top: 4px; font-size: 12px; color: #6c7178;">Pick the implementation first — the fields below follow it.</div>
+          </div>
+
+          <div style="flex: 1; overflow: auto; padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 20px;">
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">IMPLEMENTATION</div>
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <sc-for list="{{ adapterOptions }}" as="a" hint-placeholder-count="4">
+                  <button onClick="{{ a.select }}" style="{{ a.style }}">
+                    <span style="{{ a.radioStyle }}"></span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; flex: 1;">
+                      <span style="font-size: 13px; font-weight: 600; color: #16171a;">{{ a.name }}</span>
+                      <span style="font-size: 11px; color: #6c7178;">{{ a.desc }}</span>
+                    </span>
+                    <span style="{{ a.tagStyle }}">{{ a.tag }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">APPLICATION</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <sc-for list="{{ coreFields }}" as="f" hint-placeholder-count="4">
+                  <label style="{{ f.wrapStyle }}">
+                    <span style="font-size: 11px; font-weight: 600; color: #34373c;">{{ f.label }}</span>
+                    <input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.placeholder }}" style="{{ f.inputStyle }}" style-focus="border-color: #ee4d2d; outline: none" />
+                  </label>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 9px;">
+                <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">ENDPOINTS</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #969ca5;">{{ adapterHint }}</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <sc-for list="{{ adapterFields }}" as="f" hint-placeholder-count="4">
+                  <label style="{{ f.wrapStyle }}">
+                    <span style="display: flex; align-items: baseline; gap: 6px;">
+                      <span style="font-size: 11px; font-weight: 600; color: #34373c;">{{ f.label }}</span>
+                      <span style="font-size: 10px; color: #969ca5;">{{ f.hint }}</span>
+                    </span>
+                    <input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.placeholder }}" style="{{ f.inputStyle }}" style-focus="border-color: #ee4d2d; outline: none" />
+                  </label>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="border: 1px solid #dde0e4; border-radius: 8px; background: #f6f7f8; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">RESOLVES TO</div>
+              <div style="display: flex; flex-direction: column; gap: 5px;">
+                <sc-for list="{{ resolved }}" as="r" hint-placeholder-count="2">
+                  <div style="display: flex; align-items: baseline; gap: 10px; min-width: 0;">
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; color: #6c7178; width: 58px; flex: none;">{{ r.kind }}</span>
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #232529; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.url }}</span>
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #969ca5; flex: none;">{{ r.read }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding: 12px 22px; border-top: 1px solid #edeef1; background: #f6f7f8; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <button style="height: 30px; padding: 0 12px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">Test connection</button>
+            <div style="display: flex; gap: 8px;">
+              <button onClick="{{ closeSheet }}" style="height: 30px; padding: 0 14px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">Cancel</button>
+              <button onClick="{{ closeSheet }}" style="height: 30px; padding: 0 16px; background: #ee4d2d; border: 1px solid #ee4d2d; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 700; color: #ffffff; cursor: pointer;" style-hover="filter: brightness(0.94)">Add application</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ detailOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; inset: 0; z-index: 20; background: rgba(22,23,26,0.55); display: flex; align-items: flex-start; justify-content: center; padding: 40px 0 26px;">
+        <div style="width: 760px; max-height: 100%; background: #ffffff; border-radius: 12px; box-shadow: 0 26px 60px rgba(22,23,26,0.4); display: flex; flex-direction: column; overflow: hidden;">
+
+          <div style="padding: 18px 22px 16px; border-bottom: 1px solid #edeef1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+              <div style="font-family: 'Archivo Expanded', Archivo, sans-serif; font-weight: 800; font-size: 17px; color: #16171a;">{{ detail.name }}</div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6c7178;">{{ detail.scope }}</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #969ca5;">{{ detail.host }}</span>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex: none;">
+              <div style="{{ detail.badgeStyle }}">
+                <span style="{{ detail.dotStyle }}"></span>
+                {{ detail.status }}
+              </div>
+              <button onClick="{{ refresh }}" style="height: 28px; padding: 0 11px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 6px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">Check now</button>
+              <button style="height: 28px; padding: 0 11px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 6px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">Edit</button>
+            </div>
+          </div>
+
+          <div style="flex: 1; overflow: auto; padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 20px;">
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+              <div style="border: 1px solid #dde0e4; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px;">
+                <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">VERSION</span>
+                <span style="{{ detail.versionStyle }}">{{ detail.version }}</span>
+              </div>
+              <div style="border: 1px solid #dde0e4; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px;">
+                <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">UPTIME · 24H</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 600; color: #16171a; font-variant-numeric: tabular-nums;">{{ detail.uptime }}</span>
+              </div>
+              <div style="border: 1px solid #dde0e4; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px;">
+                <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">LAST RESPONSE</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 600; color: #16171a; font-variant-numeric: tabular-nums;">{{ detail.latency }}</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <div style="display: flex; align-items: baseline; gap: 10px;">
+                <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">CHECK HISTORY</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #969ca5;">{{ detail.historyNote }}</span>
+              </div>
+              <div style="display: flex; align-items: flex-end; gap: 3px; height: 44px;">
+                <sc-for list="{{ detail.history }}" as="h" hint-placeholder-count="24">
+                  <div style="{{ h.style }}"></div>
+                </sc-for>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #969ca5;">24h ago</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #969ca5;">now</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">CONFIGURATION</span>
+              <div style="border: 1px solid #dde0e4; border-radius: 8px; overflow: hidden;">
+                <sc-for list="{{ detail.config }}" as="c" hint-placeholder-count="4">
+                  <div style="{{ c.rowStyle }}">
+                    <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">{{ c.label }}</span>
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #232529; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ c.value }}</span>
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #969ca5; text-align: right;">{{ c.note }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <sc-if value="{{ detail.hasComponents }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 9px;">
+                <div style="display: flex; align-items: baseline; gap: 10px;">
+                  <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">HEALTH COMPONENTS</span>
+                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #969ca5;">reported by the adapter</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <sc-for list="{{ detail.components }}" as="c" hint-placeholder-count="4">
+                    <div style="display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid #dde0e4; border-radius: 8px; min-width: 0;">
+                      <span style="{{ c.dotStyle }}"></span>
+                      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; color: #16171a;">{{ c.name }}</span>
+                      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6c7178; flex: 1; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ c.detail }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">RAW RESPONSE</span>
+                <div style="display: flex; padding: 2px; background: #edeef1; border: 1px solid #dde0e4; border-radius: 8px; gap: 2px;">
+                  <button onClick="{{ showHealthRaw }}" style="{{ healthTabStyle }}">Health</button>
+                  <button onClick="{{ showVersionRaw }}" style="{{ versionTabStyle }}">Version</button>
+                </div>
+              </div>
+              <div style="border: 1px solid #dde0e4; border-radius: 8px; overflow: hidden;">
+                <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #f6f7f8; border-bottom: 1px solid #dde0e4;">
+                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; color: #6c7178;">GET</span>
+                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #232529; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;">{{ detail.rawUrl }}</span>
+                  <span style="{{ detail.rawCodeStyle }}">{{ detail.rawCode }}</span>
+                </div>
+                <div style="padding: 12px 14px; background: #ffffff; font-family: 'IBM Plex Mono', monospace; font-size: 11px; line-height: 1.6; color: #34373c; white-space: pre; overflow: auto; max-height: 208px;">{{ detail.raw }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding: 12px 22px; border-top: 1px solid #edeef1; background: #f6f7f8; display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6c7178;">{{ detail.footNote }}</span>
+            <button onClick="{{ closeSheet }}" style="height: 30px; padding: 0 16px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">Done</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ implOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; inset: 0; z-index: 20; background: rgba(22,23,26,0.55); display: flex; align-items: flex-start; justify-content: center; padding: 46px 0 30px;">
+        <div style="width: 700px; max-height: 100%; background: #ffffff; border-radius: 12px; box-shadow: 0 26px 60px rgba(22,23,26,0.4); display: flex; flex-direction: column; overflow: hidden;">
+          <div style="padding: 18px 22px 14px; border-bottom: 1px solid #edeef1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
+            <div>
+              <div style="font-family: 'Archivo Expanded', Archivo, sans-serif; font-weight: 800; font-size: 16px; color: #16171a;">Implementations</div>
+              <div style="margin-top: 4px; font-size: 12px; color: #6c7178;">How Beacon reads a version or health payload. Built-ins ship with the app; custom ones map your own response shape.</div>
+            </div>
+            <button onClick="{{ toggleNewImpl }}" style="flex: none; height: 30px; padding: 0 13px; background: #ee4d2d; border: 1px solid #ee4d2d; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 700; color: #ffffff; cursor: pointer;" style-hover="filter: brightness(0.94)">New implementation</button>
+          </div>
+
+          <div style="flex: 1; overflow: auto; padding: 16px 22px 22px; display: flex; flex-direction: column; gap: 10px;">
+
+            <sc-if value="{{ newImplOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="border: 1px solid #ee4d2d; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 14px; background: #ffffff;">
+                <div style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">NEW CUSTOM IMPLEMENTATION</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                  <sc-for list="{{ customFields }}" as="f" hint-placeholder-count="6">
+                    <label style="{{ f.wrapStyle }}">
+                      <span style="display: flex; align-items: baseline; gap: 6px;">
+                        <span style="font-size: 11px; font-weight: 600; color: #34373c;">{{ f.label }}</span>
+                        <span style="font-size: 10px; color: #969ca5;">{{ f.hint }}</span>
+                      </span>
+                      <input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.placeholder }}" style="{{ f.inputStyle }}" style-focus="border-color: #ee4d2d; outline: none" />
+                    </label>
+                  </sc-for>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
+                  <button onClick="{{ toggleNewImpl }}" style="height: 28px; padding: 0 13px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">Cancel</button>
+                  <button onClick="{{ toggleNewImpl }}" style="height: 28px; padding: 0 14px; background: #16171a; border: 1px solid #16171a; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 700; color: #ffffff; cursor: pointer;" style-hover="filter: brightness(1.35)">Save implementation</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-for list="{{ implementations }}" as="impl" hint-placeholder-count="4">
+              <div style="border: 1px solid #dde0e4; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 11px;">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+                  <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 13px; font-weight: 700; color: #16171a;">{{ impl.name }}</span>
+                      <span style="{{ impl.tagStyle }}">{{ impl.tag }}</span>
+                    </div>
+                    <span style="font-size: 11px; color: #6c7178;">{{ impl.desc }}</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 12px; flex: none;">
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #969ca5; font-variant-numeric: tabular-nums;">{{ impl.usage }}</span>
+                    <button style="height: 26px; padding: 0 11px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 6px; font-family: Archivo, sans-serif; font-size: 11px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">{{ impl.action }}</button>
+                  </div>
+                </div>
+                <div style="border-top: 1px solid #f2f3f5; padding-top: 10px; display: flex; flex-direction: column; gap: 5px;">
+                  <sc-for list="{{ impl.mappings }}" as="m" hint-placeholder-count="2">
+                    <div style="display: flex; align-items: baseline; gap: 10px;">
+                      <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5; width: 62px; flex: none;">{{ m.label }}</span>
+                      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #232529; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ m.value }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="padding: 12px 22px; border-top: 1px solid #edeef1; background: #f6f7f8; display: flex; justify-content: flex-end;">
+            <button onClick="{{ closeSheet }}" style="height: 30px; padding: 0 16px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 8px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">Done</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ showPopover }}" hint-placeholder-val="{{ true }}">
+    <div style="width: 318px; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 6px; background: rgba(255,255,255,0.10);">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #ffffff; font-variant-numeric: tabular-nums;">{{ menuBarLabel }}</span>
+        <span style="width: 8px; height: 8px; border-radius: 999px; background: #ff6b5e;"></span>
+      </div>
+
+      <div style="width: 100%; background: #ffffff; border-radius: 12px; box-shadow: 0 18px 44px rgba(22,23,26,0.5); overflow: hidden;">
+        <div style="padding: 13px 14px; border-bottom: 1px solid #edeef1; display: flex; align-items: center; justify-content: space-between;">
+          <span style="font-family: 'Archivo Expanded', Archivo, sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 0.02em; color: #16171a;">BEACON</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #6c7178; font-variant-numeric: tabular-nums;">{{ scopeSummary }}</span>
+        </div>
+
+        <div style="padding: 12px 14px 6px; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #969ca5;">NEEDS ATTENTION</div>
+        <div style="padding: 0 8px 8px; display: flex; flex-direction: column; gap: 2px;">
+          <sc-for list="{{ attention }}" as="app" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 9px; padding: 7px 6px; border-radius: 6px;">
+              <span style="{{ app.dotStyle }}"></span>
+              <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1;">
+                <span style="font-size: 12px; font-weight: 600; color: #16171a;">{{ app.name }}</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6c7178; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ app.popNote }}</span>
+              </div>
+              <span style="{{ app.rowStatusStyle }}">{{ app.status }}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="border-top: 1px solid #edeef1; padding: 9px 10px; display: flex; gap: 6px;">
+          <button onClick="{{ refresh }}" style="flex: 1; height: 28px; background: #f6f7f8; border: 1px solid #dde0e4; border-radius: 6px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; color: #34373c; cursor: pointer;" style-hover="filter: brightness(0.96)">Refresh all</button>
+          <button style="flex: 1; height: 28px; background: #16171a; border: 1px solid #16171a; border-radius: 6px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; color: #ffffff; cursor: pointer;" style-hover="filter: brightness(1.3)">Open dashboard</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;viewMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;grid&quot;,&quot;table&quot;],&quot;default&quot;:&quot;grid&quot;,&quot;tsType&quot;:&quot;'grid' | 'table'&quot;,&quot;section&quot;:&quot;Dashboard&quot;},&quot;groupBy&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;environment&quot;,&quot;team&quot;],&quot;default&quot;:&quot;environment&quot;,&quot;tsType&quot;:&quot;'environment' | 'team'&quot;,&quot;section&quot;:&quot;Dashboard&quot;},&quot;showPopover&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Dashboard&quot;}}">
+const SERVICES = [
+  { name: "Checkout API", team: "Payments", env: "Production", host: "checkout.prod.internal", status: "UP", version: "4.12.0", impl: "Spring Actuator", checked: "12s ago" },
+  { name: "Payments Ledger", team: "Payments", env: "Production", host: "ledger.prod.internal", status: "UP", version: "2.8.3", impl: "Spring Actuator", checked: "12s ago" },
+  { name: "Identity Service", team: "Platform", env: "Production", host: "id.prod.internal", status: "DOWN", version: "—", impl: "Spring Actuator", checked: "9s ago", error: "connect ECONNREFUSED :8443" },
+  { name: "Notification Hub", team: "Platform", env: "Production", host: "notify.prod.internal", status: "DEGRADED", version: "1.19.2", impl: "JSON · $.status", checked: "12s ago", error: "$.status = DEGRADED" },
+  { name: "Web Storefront", team: "Web", env: "Production", host: "www.example.com", status: "UP", version: "2026.7.2", impl: "Plain text", checked: "13s ago" },
+  { name: "Search Indexer", team: "Platform", env: "Production", host: "search.prod.internal", status: "UP", version: "0.31.4", impl: "JSON · $.build.version", checked: "13s ago" },
+  { name: "Checkout API", team: "Payments", env: "Staging", host: "checkout.stg.internal", status: "UP", version: "4.13.0-rc2", impl: "Spring Actuator", checked: "14s ago" },
+  { name: "Identity Service", team: "Platform", env: "Staging", host: "id.stg.internal", status: "UP", version: "3.0.0-rc7", impl: "Spring Actuator", checked: "14s ago" },
+  { name: "Web Storefront", team: "Web", env: "Staging", host: "stg.example.com", status: "UP", version: "2026.8.0-beta", impl: "Plain text", checked: "14s ago" },
+  { name: "Coupon Engine", team: "Payments", env: "Staging", host: "coupons.stg.internal", status: "DEGRADED", version: "0.9.7", impl: "JSON · $.health.state", checked: "15s ago", error: "$.health.state = amber" },
+  { name: "Identity Service", team: "Platform", env: "Local", host: "localhost:8443", status: "UP", version: "3.1.0-SNAPSHOT", impl: "Spring Actuator", checked: "1m ago" },
+  { name: "Checkout API", team: "Payments", env: "Local", host: "localhost:8080", status: "UP", version: "4.14.0-SNAPSHOT", impl: "Spring Actuator", checked: "1m ago" }
+];
+
+const ORDER = { Production: 0, Staging: 1, Local: 2, Payments: 0, Platform: 1, Web: 2 };
+
+const TONE = {
+  UP:       { fg: "#0f7540", bg: "#d8f2e2", dot: "#17914f" },
+  DEGRADED: { fg: "#b98105", bg: "#fbedcb", dot: "#e0a106" },
+  DOWN:     { fg: "#b42318", bg: "#fbe0dd", dot: "#d92d20" }
+};
+
+const ADAPTERS = [
+  {
+    id: "actuator", name: "Spring Boot Actuator", tag: "BUILT-IN",
+    desc: "Reads the documented Actuator payload — status plus rolled-up components.",
+    hint: "no JSONPath needed",
+    defaults: { versionPath: "/actuator/info", healthPath: "/actuator/health" },
+    fields: [
+      { key: "versionPath", label: "Version path", hint: "optional", mono: true, span: 1 },
+      { key: "healthPath", label: "Health path", hint: "optional", mono: true, span: 1 }
+    ],
+    reads: { version: "$.build.version", health: "$.status" }
+  },
+  {
+    id: "plain", name: "Plain text", tag: "BUILT-IN",
+    desc: "The response body is the value itself. Any 2xx counts as UP.",
+    hint: "body used verbatim",
+    defaults: { versionPath: "/version", healthPath: "/health" },
+    fields: [
+      { key: "versionPath", label: "Version path", hint: "optional", mono: true, span: 1 },
+      { key: "healthPath", label: "Health path", hint: "optional", mono: true, span: 1 }
+    ],
+    reads: { version: "body", health: "HTTP status" }
+  },
+  {
+    id: "json", name: "JSON + JSONPath", tag: "BUILT-IN",
+    desc: "Any JSON response, mapped field by field.",
+    hint: "JSONPath required per value",
+    defaults: { versionPath: "/info", healthPath: "/health", versionJsonPath: "$.build.version", healthJsonPath: "$.status", upValues: "UP, ok, healthy" },
+    fields: [
+      { key: "versionPath", label: "Version path", hint: "optional", mono: true, span: 1 },
+      { key: "versionJsonPath", label: "Version JSONPath", hint: "", mono: true, span: 1 },
+      { key: "healthPath", label: "Health path", hint: "optional", mono: true, span: 1 },
+      { key: "healthJsonPath", label: "Health JSONPath", hint: "", mono: true, span: 1 },
+      { key: "upValues", label: "Treat as UP", hint: "comma separated", mono: true, span: 2 }
+    ],
+    reads: { version: "$.build.version", health: "$.status" }
+  },
+  {
+    id: "ledger", name: "Ledger status v2", tag: "CUSTOM",
+    desc: "Saved mapping for the legacy ledger endpoints.",
+    hint: "mappings come from the saved implementation",
+    defaults: { versionPath: "/status", healthPath: "/status" },
+    fields: [
+      { key: "versionPath", label: "Version path", hint: "optional", mono: true, span: 1 },
+      { key: "healthPath", label: "Health path", hint: "optional", mono: true, span: 1 }
+    ],
+    reads: { version: "$.release.tag", health: "$.state.overall" }
+  }
+];
+
+const IMPLEMENTATIONS = [
+  { name: "Spring Boot Actuator", tag: "BUILT-IN", desc: "Actuator health + info contract, component roll-up included.", usage: "7 apps", action: "Inspect",
+    mappings: [{ label: "VERSION", value: "$.build.version → falls back to $.git.tags[0]" }, { label: "HEALTH", value: "$.status  ·  UP / OUT_OF_SERVICE / DOWN / UNKNOWN" }] },
+  { name: "Plain text", tag: "BUILT-IN", desc: "Body is the version string; HTTP status is the health.", usage: "2 apps", action: "Inspect",
+    mappings: [{ label: "VERSION", value: "response body, trimmed" }, { label: "HEALTH", value: "2xx → UP  ·  anything else → DOWN" }] },
+  { name: "JSON + JSONPath", tag: "BUILT-IN", desc: "Generic JSON reader configured per application.", usage: "3 apps", action: "Inspect",
+    mappings: [{ label: "VERSION", value: "per-app JSONPath" }, { label: "HEALTH", value: "per-app JSONPath + UP value list" }] },
+  { name: "Ledger status v2", tag: "CUSTOM", desc: "Added by you · 12 Jun 2026", usage: "1 app", action: "Edit",
+    mappings: [{ label: "VERSION", value: "$.release.tag" }, { label: "HEALTH", value: "$.state.overall  ·  UP: green, live  ·  DOWN: red, halted" }] }
+];
+
+class Component extends DCLogic {
+  state = {
+    view: null, groupBy: null, filter: "all", tick: 0,
+    sheet: null, adapterId: "actuator", newImpl: false, detail: null, rawTab: "health",
+    form: { name: "", baseUrl: "", env: "Production", team: "Platform", versionPath: "/actuator/info", healthPath: "/actuator/health" },
+    custom: { implName: "", versionJsonPath: "", healthJsonPath: "", upValues: "", downValues: "", degradedValues: "" }
+  };
+
+  inputStyle(mono) {
+    return "height: 32px; width: 100%; padding: 0 10px; background: #ffffff; border: 1px solid #c3c8ce; border-radius: 8px; font-family: " +
+      (mono ? "'IBM Plex Mono', monospace" : "Archivo, sans-serif") + "; font-size: 12px; color: #16171a;";
+  }
+
+  field(bag, key, label, hint, placeholder, mono, span) {
+    return {
+      label, hint: hint || "", placeholder: placeholder || "",
+      value: this.state[bag][key] ?? "",
+      inputStyle: this.inputStyle(mono),
+      wrapStyle: "display: flex; flex-direction: column; gap: 5px; min-width: 0; grid-column: span " + (span || 1) + ";",
+      onChange: e => {
+        const next = Object.assign({}, this.state[bag], { [key]: e.target.value });
+        this.setState({ [bag]: next });
+      }
+    };
+  }
+
+  pickAdapter(a) {
+    this.setState({
+      adapterId: a.id,
+      form: Object.assign({}, this.state.form, { versionPath: "", versionJsonPath: "", healthPath: "", healthJsonPath: "", upValues: "" }, a.defaults)
+    });
+  }
+
+  get view() { return this.state.view || this.props.viewMode || "grid"; }
+  get groupBy() { return this.state.groupBy || this.props.groupBy || "environment"; }
+
+  seg(active) {
+    return "height: 26px; padding: 0 13px; border: none; border-radius: 6px; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; background: " +
+      (active ? "#ffffff" : "transparent") + "; color: " + (active ? "#16171a" : "#6c7178") +
+      (active ? "; box-shadow: 0 1px 2px rgba(22,23,26,0.12)" : "");
+  }
+
+  navStyle(active) {
+    return "display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 7px 8px; border: none; border-radius: 6px; text-align: left; cursor: pointer; font-family: Archivo, sans-serif; font-size: 13px; font-weight: " +
+      (active ? "600" : "500") + "; background: " + (active ? "#dde0e4" : "transparent") + "; color: " + (active ? "#16171a" : "#4b4f56") + ";";
+  }
+
+  countStyle() { return "font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #969ca5; font-variant-numeric: tabular-nums;"; }
+
+  hash(str) { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 100000; return h; }
+
+  buildDetail(s) {
+    const tone = TONE[s.status];
+    const seed = this.hash(s.name + s.env);
+    const history = [];
+    for (let i = 0; i < 28; i++) {
+      const r = (seed * (i + 3) * 17) % 100;
+      let st = "UP";
+      if (s.status === "DOWN" && i > 23) st = "DOWN";
+      else if (s.status === "DEGRADED" && i > 25) st = "DEGRADED";
+      else if (r < 4) st = "DEGRADED";
+      else if (r < 2) st = "DOWN";
+      const t = TONE[st];
+      const h = st === "UP" ? 26 : st === "DEGRADED" ? 34 : 44;
+      history.push({ st, style: "flex: 1; height: " + h + "px; border-radius: 2px; background: " + t.dot + ";" });
+    }
+    const fails = history.filter(h => h.st !== "UP").length;
+    const isActuator = s.impl === "Spring Actuator";
+    const down = s.status === "DOWN";
+
+    const components = (down || !isActuator) ? [] : [
+      { name: "db", status: "UP", detail: "PostgreSQL 16.2" },
+      { name: "diskSpace", status: s.status === "DEGRADED" ? "DOWN" : "UP", detail: s.status === "DEGRADED" ? "free 812 MB / threshold 10 GB" : "free 214 GB" },
+      { name: "ping", status: "UP", detail: "—" },
+      { name: "redis", status: s.status === "DEGRADED" ? "DOWN" : "UP", detail: s.status === "DEGRADED" ? "pool exhausted" : "cluster ok" }
+    ];
+
+    const rawTab = this.state.rawTab || "health";
+    const versionPath = isActuator ? "/actuator/info" : s.impl === "Plain text" ? "/version" : "/info";
+    const healthPath = isActuator ? "/actuator/health" : s.impl === "Plain text" ? "/health" : "/health";
+    const url = "https://" + s.host + (rawTab === "health" ? healthPath : versionPath);
+
+    let raw;
+    if (down) raw = "Connection failed\n\n  connect ECONNREFUSED " + s.host + ":8443\n  after 3 attempts, 2000 ms timeout";
+    else if (rawTab === "version") {
+      raw = isActuator
+        ? JSON.stringify({ build: { artifact: s.name.toLowerCase().replace(/ /g, "-"), name: s.name, version: s.version, time: "2026-08-04T09:12:44Z" }, git: { branch: "main", commit: { id: "9f2c1ab" } } }, null, 2)
+        : s.impl === "Plain text" ? s.version
+        : JSON.stringify({ build: { version: s.version }, service: s.name }, null, 2);
+    } else {
+      raw = isActuator
+        ? JSON.stringify({ status: s.status === "DEGRADED" ? "OUT_OF_SERVICE" : "UP", components: components.reduce((acc, c) => { acc[c.name] = { status: c.status }; return acc; }, {}) }, null, 2)
+        : s.impl === "Plain text" ? (s.status === "UP" ? "OK" : "DEGRADED")
+        : JSON.stringify({ status: s.status, checkedAt: "2026-08-06T11:04:02Z" }, null, 2);
+    }
+
+    return {
+      name: s.name, host: s.host, status: s.status, version: s.version,
+      scope: s.env.toUpperCase() + " · " + s.team.toUpperCase(),
+      badgeStyle: "display: flex; align-items: center; gap: 6px; flex: none; padding: 4px 10px; border-radius: 999px; background: " + tone.bg +
+        "; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: " + tone.fg + ";",
+      dotStyle: "width: 8px; height: 8px; flex: none; border-radius: 2px; background: " + tone.dot + ";",
+      versionStyle: "font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; color: " + (down ? "#c3c8ce" : "#16171a") + ";",
+      uptime: down ? "94.8%" : s.status === "DEGRADED" ? "98.2%" : "100%",
+      latency: down ? "timeout" : (40 + (seed % 260)) + " ms",
+      history, historyNote: "28 checks · " + (fails ? fails + " failing" : "no failures"),
+      config: [
+        { label: "ADAPTER", value: s.impl, note: isActuator ? "built-in" : s.impl === "Plain text" ? "built-in" : "jsonpath", rowStyle: this.cfgRow(false) },
+        { label: "BASE URL", value: "https://" + s.host, note: "", rowStyle: this.cfgRow(false) },
+        { label: "VERSION", value: versionPath, note: isActuator ? "$.build.version" : s.impl === "Plain text" ? "body" : "$.build.version", rowStyle: this.cfgRow(false) },
+        { label: "HEALTH", value: healthPath, note: isActuator ? "$.status" : s.impl === "Plain text" ? "HTTP status" : "$.status", rowStyle: this.cfgRow(true) }
+      ],
+      hasComponents: components.length > 0,
+      components: components.map(c => Object.assign({}, c, { dotStyle: "width: 7px; height: 7px; flex: none; border-radius: 2px; background: " + TONE[c.status].dot + ";" })),
+      raw, rawUrl: url,
+      rawCode: down ? "ECONNREFUSED" : s.status === "DEGRADED" && rawTab === "health" ? "503" : "200",
+      rawCodeStyle: "font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; flex: none; background: " +
+        (down || (s.status === "DEGRADED" && rawTab === "health") ? "#fbe0dd" : "#d8f2e2") + "; color: " + (down || (s.status === "DEGRADED" && rawTab === "health") ? "#b42318" : "#0f7540") + ";",
+      footNote: s.error ? s.error : "Last checked " + s.checked + " · manual refresh only"
+    };
+  }
+
+  cfgRow(last) {
+    return "display: grid; grid-template-columns: 88px 1fr 200px; gap: 12px; align-items: center; padding: 9px 12px; min-width: 0;" +
+      (last ? "" : " border-bottom: 1px solid #f2f3f5;");
+  }
+
+  decorate(s) {
+    const tone = TONE[s.status];
+    const down = s.status === "DOWN";
+    return Object.assign({}, s, {
+      open: () => this.setState({ sheet: "detail", detail: s, rawTab: "health" }),
+      dotStyle: "width: 8px; height: 8px; flex: none; border-radius: 2px; background: " + tone.dot + ";",
+      badgeStyle: "display: flex; align-items: center; gap: 6px; flex: none; padding: 3px 8px; border-radius: 999px; background: " + tone.bg +
+        "; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: " + tone.fg + ";",
+      cardStyle: "display: flex; flex-direction: column; gap: 16px; padding: 14px; background: #ffffff; border: 1px solid " +
+        (down ? "#f3b7b0" : "#dde0e4") + "; border-radius: 8px; min-width: 0; cursor: pointer;",
+      versionStyle: "font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: " +
+        (down ? "#c3c8ce" : "#16171a") + ";",
+      rowVersionStyle: "font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: " +
+        (down ? "#c3c8ce" : "#232529") + ";",
+      rowStatusStyle: "font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: " + tone.fg + ";",
+      rowStyle: "display: grid; grid-template-columns: 1.5fr 108px 1.1fr 1.4fr 1.6fr 96px; gap: 14px; align-items: center; padding: 9px 24px; border-bottom: 1px solid #f2f3f5; background: " +
+        (down ? "#fef7f6" : "transparent") + "; cursor: pointer;",
+      footStyle: "font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: " + (s.error ? tone.fg : "#969ca5") +
+        "; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #f2f3f5; padding-top: 9px; margin-top: -4px;",
+      footNote: s.error ? s.error : "Checked " + s.checked,
+      popNote: s.error ? s.error : s.host
+    });
+  }
+
+  tagStyle(tag, on) {
+    const custom = tag === "CUSTOM";
+    return "flex: none; padding: 2px 7px; border-radius: 999px; font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.08em; background: " +
+      (custom ? "#ffe7dd" : "#edeef1") + "; color: " + (custom ? "#a92c15" : "#6c7178") + ";";
+  }
+
+  renderVals() {
+    const adapter = ADAPTERS.find(a => a.id === this.state.adapterId) || ADAPTERS[0];
+    const base = this.state.form.baseUrl || "https://checkout.prod.internal";
+    const key = this.groupBy === "team" ? "team" : "env";
+    const isGrid = this.view === "grid";
+    const filter = this.state.filter;
+
+    let list = SERVICES;
+    if (filter === "down") list = list.filter(s => s.status !== "UP");
+    else if (filter !== "all") list = list.filter(s => s[key] === filter);
+
+    const decorated = list.map(s => this.decorate(s));
+    const buckets = [];
+    decorated.forEach(s => {
+      const label = s[key];
+      let b = buckets.find(x => x.key === label);
+      if (!b) { buckets.push(b = { label: label.toUpperCase(), key: label, items: [] }); }
+      b.items.push(s);
+    });
+    buckets.sort((a, b) => (ORDER[a.key] ?? 9) - (ORDER[b.key] ?? 9));
+    buckets.forEach(b => {
+      const bad = b.items.filter(s => s.status !== "UP").length;
+      b.summary = b.items.length + (bad ? " · " + bad + " failing" : " · all up");
+    });
+
+    const allBad = SERVICES.filter(s => s.status !== "UP");
+    const groupKeys = [];
+    SERVICES.forEach(s => { if (!groupKeys.includes(s[key])) groupKeys.push(s[key]); });
+    groupKeys.sort((a, b) => (ORDER[a] ?? 9) - (ORDER[b] ?? 9));
+
+    const scopeTitle = filter === "all" ? "All applications" : filter === "down" ? "Needs attention" : filter;
+    const shown = decorated.length;
+
+    return {
+      isGrid, isTable: !isGrid,
+      groups: buckets,
+      scopeTitle,
+      scopeSummary: shown + " apps · " + (shown - decorated.filter(s => s.status !== "UP").length) + " up · " + decorated.filter(s => s.status !== "UP").length + " failing",
+      menuBarLabel: (SERVICES.length - allBad.length) + "/" + SERVICES.length,
+      attention: allBad.map(s => this.decorate(s)),
+      showPopover: this.props.showPopover ?? true,
+      groupHeading: this.groupBy === "team" ? "TEAMS" : "ENVIRONMENTS",
+      views: [
+        { label: "All applications", count: SERVICES.length, style: this.navStyle(filter === "all"), countStyle: this.countStyle(), select: () => this.setState({ filter: "all" }) },
+        { label: "Needs attention", count: allBad.length, style: this.navStyle(filter === "down"), countStyle: this.countStyle(), select: () => this.setState({ filter: "down" }) }
+      ],
+      sidebarGroups: groupKeys.map(k => ({
+        label: k,
+        count: SERVICES.filter(s => s[key] === k).length,
+        style: this.navStyle(filter === k),
+        countStyle: this.countStyle(),
+        select: () => this.setState({ filter: k })
+      })),
+      gridBtnStyle: this.seg(isGrid),
+      tableBtnStyle: this.seg(!isGrid),
+      setGrid: () => this.setState({ view: "grid" }),
+      setTable: () => this.setState({ view: "table" }),
+      cycleGroupBy: () => this.setState({ groupBy: this.groupBy === "team" ? "environment" : "team", filter: "all" }),
+      refresh: () => this.setState({ tick: this.state.tick + 1 }),
+
+      detailOpen: this.state.sheet === "detail" && !!this.state.detail,
+      detail: this.state.detail ? this.buildDetail(this.state.detail) : {},
+      healthTabStyle: this.seg((this.state.rawTab || "health") === "health"),
+      versionTabStyle: this.seg(this.state.rawTab === "version"),
+      showHealthRaw: () => this.setState({ rawTab: "health" }),
+      showVersionRaw: () => this.setState({ rawTab: "version" }),
+      addOpen: this.state.sheet === "add",
+      implOpen: this.state.sheet === "impl",
+      newImplOpen: this.state.newImpl,
+      openAdd: () => this.setState({ sheet: "add" }),
+      openImpl: () => this.setState({ sheet: "impl" }),
+      closeSheet: () => this.setState({ sheet: null, newImpl: false }),
+      toggleNewImpl: () => this.setState({ newImpl: !this.state.newImpl }),
+      implementations: IMPLEMENTATIONS.map(i => Object.assign({}, i, { tagStyle: this.tagStyle(i.tag, false) })),
+
+      adapterOptions: ADAPTERS.map(a => {
+        const on = a.id === this.state.adapterId;
+        return {
+          name: a.name, desc: a.desc, tag: a.tag,
+          style: "display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; border-radius: 8px; cursor: pointer; text-align: left; background: " +
+            (on ? "#fff6f3" : "#ffffff") + "; border: 1px solid " + (on ? "#ee4d2d" : "#dde0e4") + ";",
+          radioStyle: "width: 13px; height: 13px; flex: none; border-radius: 999px; border: " +
+            (on ? "4px solid #ee4d2d" : "1px solid #c3c8ce") + "; background: #ffffff;",
+          tagStyle: this.tagStyle(a.tag, on),
+          select: () => this.pickAdapter(a)
+        };
+      }),
+
+      coreFields: [
+        this.field("form", "name", "Name", "", "Checkout API", false, 1),
+        this.field("form", "env", "Environment", "", "Production", false, 1),
+        this.field("form", "baseUrl", "Base URL", "", "https://checkout.prod.internal", true, 1),
+        this.field("form", "team", "Team", "optional", "Payments", false, 1)
+      ],
+      adapterFields: adapter.fields.map(f => this.field("form", f.key, f.label, f.hint, adapter.defaults[f.key] || "", f.mono, f.span)),
+      adapterHint: adapter.hint,
+      resolved: [
+        { kind: "VERSION", url: base + (this.state.form.versionPath || "—"), read: "→ " + (this.state.form.versionJsonPath || adapter.reads.version) },
+        { kind: "HEALTH", url: base + (this.state.form.healthPath || "—"), read: "→ " + (this.state.form.healthJsonPath || adapter.reads.health) }
+      ],
+
+      customFields: [
+        this.field("custom", "implName", "Name", "", "Ledger status v2", false, 2),
+        this.field("custom", "versionJsonPath", "Version JSONPath", "", "$.release.tag", true, 1),
+        this.field("custom", "healthJsonPath", "Health JSONPath", "", "$.state.overall", true, 1),
+        this.field("custom", "upValues", "UP when value is", "comma separated", "green, live", true, 1),
+        this.field("custom", "degradedValues", "DEGRADED when", "comma separated", "amber, partial", true, 1),
+        this.field("custom", "downValues", "DOWN when", "comma separated", "red, halted", true, 2)
+      ]
+    };
+  }
+}
+
+</script>
+</body>
+</html>

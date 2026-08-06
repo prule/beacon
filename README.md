@@ -1,0 +1,97 @@
+# Beacon
+
+A configurable macOS service dashboard. Each application on the board is paired with an
+**implementation** that knows how to read a version string and a health state out of that
+service's responses. Checks are manual — Beacon never polls on its own.
+
+Built as a native SwiftUI app with no external dependencies, from the design bundle in
+`configurable-macos-service-dashboard/`.
+
+## Build and run
+
+```bash
+scripts/build-app.sh --run      # release build → build/Beacon.app, then launch
+scripts/build-app.sh --debug    # faster build for iterating
+swift build && swift run        # runs without a bundle (no menu-bar item, no notifications)
+```
+
+Only the Command Line Tools are required; there is no Xcode project.
+
+## What's in the window
+
+- **Grid / Table** — the same data as a dense card grid or a compact table, switched from the
+  toolbar or the Dashboard menu.
+- **Grouping** — by environment, team, or a custom group you assign per application. `SWITCH`
+  in the sidebar cycles between them.
+- **Views** — all applications, or just the ones needing attention.
+- **Detail sheet** — click any card or row for stats, 24h uptime, check history, the resolved
+  configuration, Actuator health components, and the raw health/version responses.
+- **Menu bar** — a status item showing `up/total` with a red dot when anything is failing, and
+  a popover listing what needs attention.
+- **Notifications** — one notification when a service transitions into DOWN.
+- **Import / export** — the whole configuration as JSON or YAML, replacing or merging.
+
+Keyboard: `⌘R` refresh all, `⌘N` add application, `⇧⌘I` import/export.
+
+## Implementations
+
+| Implementation | Health | Version |
+| --- | --- | --- |
+| **Spring Boot Actuator** | `$.status` from `/actuator/health`, including the `components` roll-up. `OUT_OF_SERVICE` renders as DEGRADED. A 503 body is still parsed, which is how Actuator reports DOWN. | `$.build.version`, falling back to `$.git.tags[0]` and `$.version` |
+| **Plain text** | any 2xx is UP | the response body, trimmed |
+| **JSON + JSONPath** | a JSONPath you supply per application, matched against your UP value list | a JSONPath you supply per application |
+| **Custom** | defined in-app: name, default paths, JSONPaths, and the UP / DEGRADED / DOWN value lists | same |
+
+Values that match none of the configured lists fall back to a well-known vocabulary
+(`up/ok/healthy/green`, `degraded/warn/amber/partial`, `down/red/halted`).
+
+### Adding a new implementation in code
+
+Adapters are data, not classes. To add a new engine:
+
+1. Add a case to `AdapterEngine` in `Sources/Beacon/Models/Models.swift`.
+2. Add the branch to `readHealth` and `readVersion` in `Sources/Beacon/Probing/Prober.swift`.
+3. Add a static `Implementation` for it and list it in `Implementation.builtIns`.
+
+The add-application form, the implementations sheet and the config format pick it up with no
+further changes — the form's endpoint fields come from `Implementation.formFields`.
+
+Users can also define a custom implementation entirely in the app (Implementations → New
+implementation), which is stored with the config and needs no code.
+
+### JSONPath support
+
+A deliberate subset: `$`, `.key`, `['key with spaces']`, `[0]`, and chains of those —
+`$.build.version`, `$.git.tags[0]`. Wildcards, filters, slices and recursive descent are not
+supported.
+
+## Configuration on disk
+
+`~/Library/Application Support/Beacon/`
+
+- `config.json` — applications, custom implementations, view settings
+- `history.json` — the last 200 check results per application
+- `last-results.json` — the most recent result per application, so the board is populated at launch
+
+`examples/sample-config.yaml` is a commented starting point; load it from the import sheet.
+
+## Layout
+
+```
+Sources/Beacon/
+  BeaconApp.swift          # scenes: main window + MenuBarExtra, menu commands
+  Models/Models.swift      # applications, implementations, results, settings
+  Models/AppStore.swift    # state, grouping/filtering, checking, persistence
+  Probing/Prober.swift     # HTTP + per-engine interpretation
+  Probing/JSONPath.swift   # the JSONPath subset
+  Config/ConfigCodec.swift # JSON + YAML import/export
+  Notifications/           # down notifications
+  UI/                      # window, grid, table, and the four sheets
+```
+
+## Notes
+
+- Notifications and a stable app identity need the bundle, so use `scripts/build-app.sh`
+  rather than `swift run` when testing them. The build script ad-hoc signs the bundle.
+- The bundle allows plain HTTP, since internal health endpoints frequently are not HTTPS.
+- The app deliberately has no timer: refreshing is a button, per the brief.
