@@ -1,0 +1,19 @@
+{
+  "build": {
+    "artifact": "checkout-api",
+    "name": "Checkout API",
+    "group": "com.example.payments",
+    "version": "3.7.1",
+    "time": "2026-07-28T09:14:22.000Z"
+  },
+  "git": {
+    "branch": "main",
+    "tags": [
+      "v3.7.1"
+    ],
+    "commit": {
+      "id": "9f2c1ab",
+      "time": "2026-07-28T09:11:03.000Z"
+    }
+  }
+}
