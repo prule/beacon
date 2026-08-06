@@ -28,7 +28,8 @@ scripts/build-app.sh --run                # in another shell
 ```
 
 Then **Import / export config → Choose file…** and pick `examples/local-mock-config.yaml`.
-Press `⌘R` and all four applications report UP with a version.
+Press `⌘R` and all four applications report UP with a version. To add them by hand instead, the
+server prints the implementation and paths each one needs on startup.
 
 Each URL path maps straight onto a file: `http://127.0.0.1:8099/checkout/actuator/health` is
 `mocks/checkout/actuator/health`. Use `--port` (or `BEACON_MOCK_PORT`) to move the server, and
@@ -44,6 +45,9 @@ scripts/mock-toggle.sh --all status       # what is currently up or down
 
 No server restart is needed — files are resolved per request. `mocks/checkout/actuator/health.degraded`
 is an `OUT_OF_SERVICE` body you can copy over `health` to see the DEGRADED state.
+
+See [`docs/local-testing.md`](docs/local-testing.md) for how the fixtures are laid out, which
+states each scenario exercises, and how to add a mock service of your own.
 
 ## What's in the window
 
