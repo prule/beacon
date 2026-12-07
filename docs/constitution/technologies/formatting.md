@@ -8,6 +8,7 @@ Formatting is automated and never discussed. One formatter per language, applied
 | TypeScript, JS, JSON, CSS, Markdown | **Prettier** | `pnpm format` |
 | Kotlin | **ktfmt** (kotlinlang style) | `./gradlew spotlessApply` |
 | Java | **google-java-format** | `./gradlew spotlessApply` |
+| Any other language | Its standard formatter, pinned (e.g. swift-format, gofmt) | Named in the project's `CLAUDE.md` |
 
 Spotless drives both JVM formatters from one plugin, so `spotlessApply` and `spotlessCheck` cover mixed-language projects:
 
