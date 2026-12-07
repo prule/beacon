@@ -49,6 +49,5 @@ Read the four index files at the start of a task. Open individual files when a d
 ## Deviations from the constitution
 
 - Native SwiftUI app via SwiftPM, not a React PWA, so there's no e2e suite: `docs/adr/0001-native-swiftui-app.md`
-- Swift 5 language mode until a strict-concurrency migration is done
 
 These are also recorded in `openspec/config.yaml`.
