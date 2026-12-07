@@ -18,7 +18,7 @@ git subtree pull --prefix docs/constitution constitution main --squash
 
 **For** — files always present; normal `git clone`; no CI configuration; grep and file tools traverse them; changes visible in the pull request that pulls them; works identically for JVM-only repos.
 
-**Against** — content lives in the repo (trivial at this size); updating needs a remembered command; nothing structurally prevents a local edit.
+**Against** — content lives in the repo (trivial at this size); updating needs a remembered command; nothing structurally prevents a local edit; a squash-merged pull loses the `git-subtree-split` marker, so those pull requests must be merged with a merge commit.
 
 **Mitigation** — the never-edit rule in `CLAUDE.md`, plus CODEOWNERS on `docs/constitution/`.
 

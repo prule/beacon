@@ -22,7 +22,7 @@ schema: spec-driven
 
 context: |
   Conventions: follow `docs/constitution/` — principles, patterns, technologies,
-  documentation. Read its four index READMEs before creating artifacts. This
+  documentation, workflow. Read its five index READMEs before creating artifacts. This
   block adds only what is specific to this product.
   (Restated because it is critical and easily got wrong: pnpm for everything —
   never npm or yarn.)

@@ -17,7 +17,7 @@ Every project carries a `CLAUDE.md` at its root: the operating instructions an a
 
 ## Rules for agents
 - Keep it **under roughly 50 lines**. It loads into context on every single task; length is a direct and recurring cost.
-- Write imperatively and specifically: "run `pnpm test:unit` before committing", not "testing is important".
+- Write it to `writing-for-agents.md`. Write imperatively and specifically: "run `pnpm test:unit` before committing", not "testing is important".
 - Every command in it must work. Verify before adding.
 - Update it when the thing it describes changes — a stale instruction sends every future agent down a wrong path.
 - Prefer a deterministic hook or CI check over an instruction where one exists. A checked rule beats a remembered one.

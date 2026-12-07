@@ -17,6 +17,7 @@
 | Why is *this line* like this? | A comment, in the code | [code-comments.md](code-comments.md) |
 | How do the parts fit together? | Mermaid, beside the prose | [diagrams.md](diagrams.md) |
 | How should an agent work here? | Project `CLAUDE.md` | [agent-context.md](agent-context.md) |
+| How is text for agents written? | Any text an agent acts on | [writing-for-agents.md](writing-for-agents.md) |
 
 **Before writing documentation, find its question in this table and write it there.** The same fact in two places will disagree within a month, and nobody will know which copy is true.
 
