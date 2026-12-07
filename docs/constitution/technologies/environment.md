@@ -7,6 +7,7 @@ Facts about the machines these projects are built on, and tool facts that will d
 - The server is the **Community edition**. It has no analyser for some languages (Swift among them). Check `/api/languages/list` before adding a `sonar-project.properties` to a repo in a new language. If the language is missing, skip the gate and record it (`quality-gates.md`).
 
 ## Tool facts that date
+- **GitHub's macOS runners cost about ten times as much per minute as Linux runners**, which is why macOS apps verify with a local `pre-push` hook instead of CI (`quality-gates.md`). Revisit if that gap narrows.
 - **typescript-eslint cannot parse TypeScript 7**, which is why TypeScript is linted with oxlint (`quality-gates.md`). Remove this when typescript-eslint supports TypeScript 7, then decide whether oxlint stays.
 
 ## Rules for agents
