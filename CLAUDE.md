@@ -24,8 +24,9 @@ Follow the engineering constitution in `docs/constitution/`:
 - `patterns/README.md`: conditional, so check "when not to use this"
 - `technologies/README.md`: the default stack
 - `documentation/README.md`: what to document, and where
+- `workflow/README.md`: how every task is carried out
 
-Read the four index files at the start of a task. Open individual files when a decision depends on them. Say so before deviating.
+Read the five index files at the start of any task that changes code or design. Open individual files when a decision depends on them. Say so before deviating.
 
 `docs/constitution/` is vendored from github.com/prule/principles. **Never edit it here.** Change it upstream, then pull with `git subtree pull --prefix docs/constitution constitution main --squash`.
 

@@ -8,7 +8,7 @@ The table is the working summary. Read a file when a decision turns on that prin
 
 | Principle | Rule |
 |---|---|
-| [SOLID](solid.md) | Five OO design rules; the umbrella for SRP, Open/Closed, and Dependency Inversion. |
+| [SOLID](solid.md) | Liskov substitution and interface segregation; S, O and D have their own files. |
 | [DRY](dry.md) | One authoritative home per piece of knowledge — but duplication beats a wrong abstraction. |
 | [KISS](kiss.md) | The simplest thing that fully solves the stated problem. |
 | [YAGNI](yagni.md) | Build what is asked for now; no speculative features. |
