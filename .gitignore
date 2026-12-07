@@ -7,3 +7,6 @@ build/
 
 # Mock fixtures parked by scripts/mock-toggle.sh while a service is "down".
 mocks/**/*.disabled
+
+# Coverage written by ./run coverage
+coverage/
