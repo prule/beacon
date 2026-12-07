@@ -44,6 +44,5 @@ context: |
   - No CI; local pre-push `./run verify` is the gate
     (technologies/quality-gates.md) — docs/adr/0002-local-verification-instead-of-ci.md
   - No e2e suite (follows from 0001).
-  - Swift 5 language mode until a strict-concurrency migration is done.
   Gate tools (swift-format, Swift Testing) and the SonarQube skip (no Swift
   analyser) are listed in CLAUDE.md.
