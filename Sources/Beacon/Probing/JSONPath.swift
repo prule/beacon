@@ -50,7 +50,7 @@ enum JSONPath {
                         i += 1
                     }
                     guard i < chars.count else { return nil }
-                    i += 1 // closing quote
+                    i += 1  // closing quote
                     guard i < chars.count, chars[i] == "]" else { return nil }
                     i += 1
                     segments.append(.key(name))
@@ -61,7 +61,7 @@ enum JSONPath {
                         i += 1
                     }
                     guard i < chars.count, let index = Int(digits.trimmingCharacters(in: .whitespaces)) else { return nil }
-                    i += 1 // closing bracket
+                    i += 1  // closing bracket
                     segments.append(.index(index))
                 }
 

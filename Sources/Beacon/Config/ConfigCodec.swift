@@ -93,7 +93,10 @@ enum YAML {
         let pad = String(repeating: "  ", count: indent)
 
         if let dict = value as? [String: Any] {
-            if dict.isEmpty { lines.append(pad + "{}") ; return }
+            if dict.isEmpty {
+                lines.append(pad + "{}")
+                return
+            }
             for key in dict.keys.sorted() {
                 let child = dict[key]!
                 if isScalar(child) {
@@ -111,7 +114,10 @@ enum YAML {
         }
 
         if let array = value as? [Any] {
-            if array.isEmpty { lines.append(pad + "[]") ; return }
+            if array.isEmpty {
+                lines.append(pad + "[]")
+                return
+            }
             for element in array {
                 if isScalar(element) {
                     lines.append("\(pad)- \(scalar(element))")
@@ -198,15 +204,22 @@ enum YAML {
         while index < lines.count {
             let line = lines[index]
             if line.indent < indent { break }
-            if line.indent > indent { index += 1; continue } // stray deeper line
-            guard let split = splitKey(line.text) else { index += 1; continue }
+            if line.indent > indent {
+                index += 1
+                continue
+            }  // stray deeper line
+            guard let split = splitKey(line.text) else {
+                index += 1
+                continue
+            }
             index += 1
 
             if split.value.isEmpty {
                 if index < lines.count, lines[index].indent > indent {
                     result[split.key] = parseBlock(lines, &index, indent: lines[index].indent)
                 } else if index < lines.count, lines[index].indent == indent,
-                          lines[index].text.hasPrefix("- ") {
+                    lines[index].text.hasPrefix("- ")
+                {
                     // A sequence indented at the same level as its key.
                     result[split.key] = parseSequence(lines, &index, indent: indent)
                 } else {

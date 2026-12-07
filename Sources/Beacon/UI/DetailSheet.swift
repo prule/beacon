@@ -94,12 +94,14 @@ struct DetailSheet: View {
 
     private var stats: some View {
         HStack(spacing: 12) {
-            statCard(label: "VERSION",
-                     value: result?.version ?? "—",
-                     dimmed: result?.version == nil)
+            statCard(
+                label: "VERSION",
+                value: result?.version ?? "—",
+                dimmed: result?.version == nil)
             statCard(label: "UPTIME · 24H", value: store.uptime24h(for: app))
-            statCard(label: "LAST RESPONSE",
-                     value: result?.latencyMS.map { "\($0) ms" } ?? (state == .down ? "timeout" : "—"))
+            statCard(
+                label: "LAST RESPONSE",
+                value: result?.latencyMS.map { "\($0) ms" } ?? (state == .down ? "timeout" : "—"))
         }
     }
 
@@ -126,11 +128,13 @@ struct DetailSheet: View {
         return VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 SectionLabel(text: "CHECK HISTORY")
-                Text(points.isEmpty
-                     ? "no checks recorded yet"
-                     : "\(points.count) checks · \(failures > 0 ? "\(failures) failing" : "no failures")")
-                    .font(Theme.mono(10))
-                    .foregroundStyle(Theme.faint)
+                Text(
+                    points.isEmpty
+                        ? "no checks recorded yet"
+                        : "\(points.count) checks · \(failures > 0 ? "\(failures) failing" : "no failures")"
+                )
+                .font(Theme.mono(10))
+                .foregroundStyle(Theme.faint)
             }
 
             HStack(alignment: .bottom, spacing: 3) {
@@ -178,7 +182,7 @@ struct DetailSheet: View {
             ("ADAPTER", implementation.name, implementation.isBuiltIn ? "built-in" : "custom"),
             ("BASE URL", app.baseURL, ""),
             ("VERSION", app.versionPath.isEmpty ? "—" : app.versionPath, versionRead),
-            ("HEALTH", app.healthPath.isEmpty ? "—" : app.healthPath, healthRead)
+            ("HEALTH", app.healthPath.isEmpty ? "—" : app.healthPath, healthRead),
         ]
 
         return VStack(alignment: .leading, spacing: 9) {
@@ -228,8 +232,10 @@ struct DetailSheet: View {
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.faint)
             }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
-                      alignment: .leading, spacing: 8) {
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
+                alignment: .leading, spacing: 8
+            ) {
                 ForEach(components) { component in
                     HStack(spacing: 9) {
                         StatusDot(state: component.state, size: 7)
@@ -307,11 +313,12 @@ struct DetailSheet: View {
     /// Re-indents JSON bodies so they read like the design's raw pane.
     private func prettyPrinted(_ body: String) -> String {
         guard let data = body.data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
-              JSONSerialization.isValidJSONObject(object),
-              let pretty = try? JSONSerialization.data(withJSONObject: object,
-                                                       options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
-              let text = String(data: pretty, encoding: .utf8)
+            let object = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
+            JSONSerialization.isValidJSONObject(object),
+            let pretty = try? JSONSerialization.data(
+                withJSONObject: object,
+                options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
+            let text = String(data: pretty, encoding: .utf8)
         else {
             return body.isEmpty ? "(empty body)" : body
         }

@@ -117,8 +117,10 @@ struct ServiceCard: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 8).fill(Theme.panel))
-        .overlay(RoundedRectangle(cornerRadius: 8)
-            .strokeBorder(isDown ? Theme.downCardBorder : (hovering ? Theme.borderStrong : Theme.border), lineWidth: 1))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .strokeBorder(isDown ? Theme.downCardBorder : (hovering ? Theme.borderStrong : Theme.border), lineWidth: 1)
+        )
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
         .onHover { hovering = $0 }

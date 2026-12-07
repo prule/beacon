@@ -148,9 +148,10 @@ final class AppStore: ObservableObject {
         history[app.id] = points
 
         if settings.notifyOnDown, result.state == .down, previous != .down {
-            notifier.serviceWentDown(name: app.name,
-                                     environment: app.environment,
-                                     reason: result.error ?? "unreachable")
+            notifier.serviceWentDown(
+                name: app.name,
+                environment: app.environment,
+                reason: result.error ?? "unreachable")
         }
         persistRuntime()
     }
@@ -260,10 +261,11 @@ final class AppStore: ObservableObject {
     // MARK: - Import / export
 
     var currentConfig: BeaconConfig {
-        BeaconConfig(version: 1,
-                     settings: settings,
-                     applications: applications,
-                     implementations: customImplementations)
+        BeaconConfig(
+            version: 1,
+            settings: settings,
+            applications: applications,
+            implementations: customImplementations)
     }
 
     func exportConfig(as format: ConfigCodec.Format) throws -> String {
@@ -339,7 +341,8 @@ struct ConfigStore {
     let directory: URL
 
     init() {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        let base =
+            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
         directory = base.appendingPathComponent("Beacon", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -361,7 +364,7 @@ struct ConfigStore {
 
     func loadHistory() -> [UUID: [HistoryPoint]] {
         guard let data = try? Data(contentsOf: historyURL),
-              let decoded = try? ConfigCodec.decoder().decode([String: [HistoryPoint]].self, from: data)
+            let decoded = try? ConfigCodec.decoder().decode([String: [HistoryPoint]].self, from: data)
         else { return [:] }
         return decoded.reduce(into: [:]) { result, entry in
             if let id = UUID(uuidString: entry.key) { result[id] = entry.value }
@@ -376,7 +379,7 @@ struct ConfigStore {
 
     func loadResults() -> [UUID: CheckResult] {
         guard let data = try? Data(contentsOf: resultsURL),
-              let decoded = try? ConfigCodec.decoder().decode([String: CheckResult].self, from: data)
+            let decoded = try? ConfigCodec.decoder().decode([String: CheckResult].self, from: data)
         else { return [:] }
         return decoded.reduce(into: [:]) { result, entry in
             if let id = UUID(uuidString: entry.key) { result[id] = entry.value }

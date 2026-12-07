@@ -1,5 +1,5 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 
 @main
 struct BeaconApp: App {
@@ -58,13 +58,21 @@ struct BeaconApp: App {
                 .keyboardShortcut("r", modifiers: .command)
                 .disabled(store.isRefreshing)
             Divider()
-            Picker("Layout", selection: Binding(get: { store.settings.layout },
-                                                set: { store.settings.layout = $0 })) {
+            Picker(
+                "Layout",
+                selection: Binding(
+                    get: { store.settings.layout },
+                    set: { store.settings.layout = $0 })
+            ) {
                 Text("Grid").tag(LayoutMode.grid)
                 Text("Table").tag(LayoutMode.table)
             }
-            Picker("Group by", selection: Binding(get: { store.settings.groupBy },
-                                                  set: { store.settings.groupBy = $0 })) {
+            Picker(
+                "Group by",
+                selection: Binding(
+                    get: { store.settings.groupBy },
+                    set: { store.settings.groupBy = $0 })
+            ) {
                 Text("Environment").tag(GroupBy.environment)
                 Text("Team").tag(GroupBy.team)
                 Text("Custom group").tag(GroupBy.group)
