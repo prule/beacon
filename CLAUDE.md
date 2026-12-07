@@ -29,7 +29,7 @@ Read the four index files at the start of a task. Open individual files when a d
 
 `docs/constitution/` is vendored from github.com/prule/principles. **Never edit it here.** Change it upstream, then pull with `git subtree pull --prefix docs/constitution constitution main --squash`.
 
-`openspec/` holds the specs and change proposals. Behaviour is specified before it's implemented. Git: never commit to `main`. Use a `<type>/<slug>` branch, Conventional Commits, a PR and a squash-merge.
+`openspec/` holds the specs and change proposals. Behaviour is specified before it's implemented. Git: never commit to `main`. Use a `<type>/<slug>` branch, Conventional Commits, a PR and a squash-merge. Exception: merge a PR that adds or pulls `docs/constitution/` with a merge commit, because a squash removes the `git-subtree-split` line that `git subtree pull` needs.
 
 ## Boundaries
 
