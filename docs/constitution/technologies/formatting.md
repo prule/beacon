@@ -51,7 +51,7 @@ Register it in `./run setup`, or in a Gradle `installGitHooks` task that `build`
 
 ## Rules for agents
 - **Never hand-format, and never argue about style.** Run the formatter and move on. Do not leave formatting comments in review.
-- **The hook is convenience; CI is enforcement.** `--no-verify` exists, so CI must run `spotlessCheck` and `prettier --check` and fail on a diff. Formatting policed only by a hook is not policed. A macOS app has no CI, so its `pre-push` done-check runs the formatter's check instead (`quality-gates.md`).
+- **The hook is convenience; CI is enforcement.** `--no-verify` exists, so CI must run `spotlessCheck` and `prettier --check` and fail on a diff. Formatting policed only by a hook is not policed. A repo whose only checks need macOS has no CI, so its `pre-push` done-check runs the formatter's check instead (`quality-gates.md`).
 - **Never `git add .` in a hook.** It sweeps unrelated working-tree changes into the commit. Re-stage only what was already staged, as above.
 - Keep formatting out of feature commits. Do the initial mass reformat as one commit, and add its SHA to `.git-blame-ignore-revs` so blame stays useful.
 - Lint is for correctness; formatting is for the formatter. oxlint's `correctness` rules never touch layout (`quality-gates.md`); an ESLint setup needs `eslint-config-prettier`.
