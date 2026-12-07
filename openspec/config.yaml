@@ -1,20 +1,50 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  Conventions: follow `docs/constitution/` — principles, patterns, technologies,
+  documentation. Read its four index READMEs before creating artifacts. This
+  block adds only what is specific to this product.
+  (Restated because it is critical and easily got wrong: SwiftPM only — never
+  propose an .xcodeproj or xcodebuild; no GitHub Actions — verification is
+  `./run verify` locally, run by the pre-push hook.)
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Product: Beacon — a native macOS dashboard that shows the health state
+  (UP / DEGRADED / DOWN / UNKNOWN) and version string of configured services.
+  Each application is paired with an implementation (adapter) that knows how
+  to read those values from the service's responses. Checks are manual only;
+  Beacon never polls.
+
+  Core capabilities:
+  - Dashboard in a main window and a menu-bar (status item) popover; layout
+    switches between a dense card grid and a compact table.
+  - Grouping by environment, team, or a custom user-defined group.
+  - Implementations: built-in Spring Boot Actuator (documented
+    /actuator/health contract, no JSONPath), plain text (body is the value,
+    2xx is UP), JSON + JSONPath (per-application paths); plus custom ones
+    defined in-app (name + JSONPath mappings + UP/DEGRADED/DOWN value lists).
+    Adding an application: pick the implementation first, then the form adapts.
+  - Notifications when a service goes down; import/export of the whole config
+    as JSON or YAML; a detail view per service with history and raw responses.
+  - Local mock services (`./run mocks`) for offline testing.
+
+  Domain model:
+  - ServiceApp { name, baseURL, environment, team, group, implementationID,
+    versionPath, healthPath, per-app versionJSONPath / healthJSONPath / upValues }
+  - Implementation { id, name, engine: actuator | plainText | json, mapping,
+    mappingIsPerApplication, isBuiltIn }
+  - CheckResult { state, version, components, latency, raw exchanges }
+  - BeaconConfig { settings, applications, custom implementations } — the
+    persisted and exported document.
+  Adding an adapter = a new AdapterEngine case plus a branch in Prober's
+  readHealth / readVersion.
+
+  Deliberate exceptions to the constitution defaults:
+  - Native SwiftUI/AppKit app via SwiftPM, not a React PWA
+    (technologies/packaging.md) — docs/adr/0001-native-swiftui-app.md
+  - No CI; local pre-push `./run verify` is the gate
+    (technologies/quality-gates.md) — docs/adr/0002-local-verification-instead-of-ci.md
+  - swift-format replaces Prettier/oxlint; Swift Testing replaces Vitest;
+    no e2e suite (follows from 0001)
+  - No SonarQube: the local Community server has no Swift analyser. Coverage
+    is still produced with `./run coverage`.
+  - Swift 5 language mode until a strict-concurrency migration is done.
