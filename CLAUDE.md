@@ -37,12 +37,18 @@ Read the four index files at the start of a task. Open individual files when a d
 - New adapter: add an `AdapterEngine` case and a branch in `Prober.readHealth` / `readVersion`, plus tests in `Tests/BeaconTests/ProberTests.swift`.
 - `configurable-macos-service-dashboard/` is the original design hand-off. It's reference only, so don't edit it.
 
+## Quality gates
+
+- Format and lint: swift-format (`.swift-format`), run by `./run lint` and the pre-commit hook
+- Types: the Swift compiler
+- Tests and coverage: Swift Testing; `./run coverage` writes lcov
+- Enforcement: the pre-push hook runs `./run verify`. There is no CI: `docs/adr/0002-local-verification-instead-of-ci.md`
+- Static analysis: skipped, because the SonarQube server has no Swift analyser
+- Dependencies: Renovate. Nothing checks its pull requests, so check one out and run `./run verify` before you merge it.
+
 ## Deviations from the constitution
 
-- Native SwiftUI app via SwiftPM, not a React PWA: `docs/adr/0001-native-swiftui-app.md`
-- No GitHub Actions. The pre-push `./run verify` is the gate: `docs/adr/0002-local-verification-instead-of-ci.md`
-- swift-format instead of Prettier/oxlint, Swift Testing instead of Vitest, and no e2e suite (all follow from 0001)
-- No SonarQube, because the local Community server has no Swift analyser
+- Native SwiftUI app via SwiftPM, not a React PWA, so there's no e2e suite: `docs/adr/0001-native-swiftui-app.md`
 - Swift 5 language mode until a strict-concurrency migration is done
 
 These are also recorded in `openspec/config.yaml`.
