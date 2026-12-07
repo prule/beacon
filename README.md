@@ -17,6 +17,17 @@ swift build && swift run        # runs without a bundle (no menu-bar item, no no
 
 Only the Command Line Tools are required; there is no Xcode project.
 
+## Development
+
+```bash
+./run setup      # once per clone: enables the git hooks
+./run verify     # swift-format lint, build, tests
+```
+
+There is no GitHub Actions CI ([ADR 0002](docs/adr/0002-local-verification-instead-of-ci.md)).
+The pre-commit hook formats staged Swift files, and the pre-push hook runs `./run verify`.
+Run `./run` with no arguments to see every task.
+
 ## Try it locally
 
 `mocks/` holds static payloads for four fake services — one per implementation — so the whole

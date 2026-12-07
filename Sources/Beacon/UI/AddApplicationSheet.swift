@@ -105,8 +105,10 @@ struct AddApplicationSheet: View {
                     } label: {
                         HStack(spacing: 11) {
                             Circle()
-                                .strokeBorder(selected ? Theme.accent : Theme.borderStrong,
-                                              lineWidth: selected ? 4 : 1)
+                                .strokeBorder(
+                                    selected ? Theme.accent : Theme.borderStrong,
+                                    lineWidth: selected ? 4 : 1
+                                )
                                 .background(Circle().fill(Theme.panel))
                                 .frame(width: 13, height: 13)
                             VStack(alignment: .leading, spacing: 2) {
@@ -126,8 +128,10 @@ struct AddApplicationSheet: View {
                         .padding(.vertical, 11)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Theme.accentWash : Theme.panel))
-                        .overlay(RoundedRectangle(cornerRadius: 8)
-                            .strokeBorder(selected ? Theme.accent : Theme.border, lineWidth: 1))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(selected ? Theme.accent : Theme.border, lineWidth: 1)
+                        )
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -139,8 +143,10 @@ struct AddApplicationSheet: View {
     private var coreFields: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel(text: "APPLICATION")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
-                      alignment: .leading, spacing: 12) {
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+                alignment: .leading, spacing: 12
+            ) {
                 FormField(label: "Name", placeholder: "Checkout API", text: $app.name)
                 FormField(label: "Environment", placeholder: "Production", text: $app.environment)
                 FormField(label: "Base URL", placeholder: "https://checkout.prod.internal", mono: true, text: $app.baseURL)
@@ -163,11 +169,12 @@ struct AddApplicationSheet: View {
                 ForEach(Array(fieldRows.enumerated()), id: \.offset) { _, row in
                     HStack(alignment: .bottom, spacing: 12) {
                         ForEach(row) { field in
-                            FormField(label: field.label,
-                                      hint: field.hint,
-                                      placeholder: placeholder(for: field),
-                                      mono: field.mono,
-                                      text: binding(for: field.key))
+                            FormField(
+                                label: field.label,
+                                hint: field.hint,
+                                placeholder: placeholder(for: field),
+                                mono: field.mono,
+                                text: binding(for: field.key))
                         }
                         if row.count == 1 && row[0].span == 1 {
                             Color.clear.frame(maxWidth: .infinity)
@@ -184,12 +191,18 @@ struct AddApplicationSheet: View {
         var current: [AdapterFormField] = []
         for field in implementation.formFields {
             if field.span > 1 {
-                if !current.isEmpty { rows.append(current); current = [] }
+                if !current.isEmpty {
+                    rows.append(current)
+                    current = []
+                }
                 rows.append([field])
                 continue
             }
             current.append(field)
-            if current.count == 2 { rows.append(current); current = [] }
+            if current.count == 2 {
+                rows.append(current)
+                current = []
+            }
         }
         if !current.isEmpty { rows.append(current) }
         return rows
@@ -199,12 +212,14 @@ struct AddApplicationSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             SectionLabel(text: "RESOLVES TO")
             VStack(alignment: .leading, spacing: 5) {
-                resolvedRow(kind: "VERSION",
-                            path: app.versionPath,
-                            read: app.versionJSONPath.isEmpty ? implementation.reads.version : app.versionJSONPath)
-                resolvedRow(kind: "HEALTH",
-                            path: app.healthPath,
-                            read: app.healthJSONPath.isEmpty ? implementation.reads.health : app.healthJSONPath)
+                resolvedRow(
+                    kind: "VERSION",
+                    path: app.versionPath,
+                    read: app.versionJSONPath.isEmpty ? implementation.reads.version : app.versionJSONPath)
+                resolvedRow(
+                    kind: "HEALTH",
+                    path: app.healthPath,
+                    read: app.healthJSONPath.isEmpty ? implementation.reads.health : app.healthJSONPath)
             }
         }
         .padding(.horizontal, 14)
@@ -216,7 +231,8 @@ struct AddApplicationSheet: View {
 
     private func resolvedRow(kind: String, path: String, read: String) -> some View {
         let base = app.baseURL.isEmpty ? "https://…" : app.baseURL
-        let url = path.trimmingCharacters(in: .whitespaces).isEmpty
+        let url =
+            path.trimmingCharacters(in: .whitespaces).isEmpty
             ? "—"
             : (Prober.resolve(base: base, path: path)?.absoluteString ?? base + path)
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -265,8 +281,9 @@ struct AddApplicationSheet: View {
     }
 
     private func binding(for key: AdapterFieldKey) -> Binding<String> {
-        Binding(get: { app.value(for: key) },
-                set: { app.setValue($0, for: key) })
+        Binding(
+            get: { app.value(for: key) },
+            set: { app.setValue($0, for: key) })
     }
 
     private func runTest() {

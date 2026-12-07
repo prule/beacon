@@ -1,5 +1,5 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 import UniformTypeIdentifiers
 
 /// Export the whole configuration as JSON or YAML, and import one back.
@@ -38,8 +38,8 @@ struct ImportExportSheet: View {
                     }
                     CodeBlock(text: preview, lineSpacing: 3)
                         .frame(height: 240)
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.border, lineWidth: 1))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.border, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
 
                     HStack(spacing: 8) {
                         Button("Copy to clipboard") { copy() }
@@ -62,21 +62,26 @@ struct ImportExportSheet: View {
                             .font(Theme.ui(12))
                             .foregroundStyle(Theme.ink3)
                     }
-                    Text(merge
-                         ? "New applications and implementations are appended; duplicates are skipped."
-                         : "The current configuration is replaced entirely.")
-                        .font(Theme.ui(11))
-                        .foregroundStyle(Theme.faint)
+                    Text(
+                        merge
+                            ? "New applications and implementations are appended; duplicates are skipped."
+                            : "The current configuration is replaced entirely."
+                    )
+                    .font(Theme.ui(11))
+                    .foregroundStyle(Theme.faint)
                 }
 
                 VStack(alignment: .leading, spacing: 9) {
                     SectionLabel(text: "NOTIFICATIONS")
-                    Toggle("Notify when a service goes down", isOn: Binding(
-                        get: { store.settings.notifyOnDown },
-                        set: { store.settings.notifyOnDown = $0 }))
-                        .toggleStyle(.checkbox)
-                        .font(Theme.ui(12))
-                        .foregroundStyle(Theme.ink3)
+                    Toggle(
+                        "Notify when a service goes down",
+                        isOn: Binding(
+                            get: { store.settings.notifyOnDown },
+                            set: { store.settings.notifyOnDown = $0 })
+                    )
+                    .toggleStyle(.checkbox)
+                    .font(Theme.ui(12))
+                    .foregroundStyle(Theme.ink3)
                     Text("Config file · \(store.configFileURL.path)")
                         .font(Theme.mono(10))
                         .foregroundStyle(Theme.faint)
@@ -159,6 +164,6 @@ struct ImportExportSheet: View {
     }
 }
 
-private extension UTType {
-    static var yaml: UTType { UTType(filenameExtension: "yaml") ?? .plainText }
+extension UTType {
+    fileprivate static var yaml: UTType { UTType(filenameExtension: "yaml") ?? .plainText }
 }

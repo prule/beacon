@@ -80,9 +80,11 @@ struct MainWindowView: View {
                 }
                 Spacer(minLength: 8)
 
-                Segmented(selection: Binding(get: { store.settings.layout },
-                                             set: { store.settings.layout = $0 }),
-                          options: [(.grid, "Grid"), (.table, "Table")])
+                Segmented(
+                    selection: Binding(
+                        get: { store.settings.layout },
+                        set: { store.settings.layout = $0 }),
+                    options: [(.grid, "Grid"), (.table, "Table")])
 
                 Button {
                     store.refreshAll()
@@ -128,12 +130,16 @@ struct MainWindowView: View {
                         SectionLabel(text: "VIEWS", size: 10)
                             .padding(.horizontal, 8)
                             .padding(.bottom, 6)
-                        navRow(label: "All applications",
-                               count: store.applications.count,
-                               active: store.filter == .all) { store.filter = .all }
-                        navRow(label: "Needs attention",
-                               count: store.needsAttention.count,
-                               active: store.filter == .needsAttention) { store.filter = .needsAttention }
+                        navRow(
+                            label: "All applications",
+                            count: store.applications.count,
+                            active: store.filter == .all
+                        ) { store.filter = .all }
+                        navRow(
+                            label: "Needs attention",
+                            count: store.needsAttention.count,
+                            active: store.filter == .needsAttention
+                        ) { store.filter = .needsAttention }
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
@@ -156,9 +162,11 @@ struct MainWindowView: View {
                         .padding(.bottom, 6)
 
                         ForEach(store.groupKeys, id: \.self) { key in
-                            navRow(label: key,
-                                   count: store.applications.filter { store.groupKey(for: $0, by: store.settings.groupBy) == key }.count,
-                                   active: store.filter == .group(key)) { store.filter = .group(key) }
+                            navRow(
+                                label: key,
+                                count: store.applications.filter { store.groupKey(for: $0, by: store.settings.groupBy) == key }.count,
+                                active: store.filter == .group(key)
+                            ) { store.filter = .group(key) }
                         }
                     }
                 }
@@ -169,8 +177,10 @@ struct MainWindowView: View {
             Divider().overlay(Theme.border)
 
             VStack(alignment: .leading, spacing: 2) {
-                sidebarAction(label: "Implementations",
-                              trailing: "\(store.implementations.count)") { sheet = .implementations }
+                sidebarAction(
+                    label: "Implementations",
+                    trailing: "\(store.implementations.count)"
+                ) { sheet = .implementations }
                 sidebarAction(label: "Import / export config", trailing: nil) { sheet = .importExport }
             }
             .padding(.top, 10)
@@ -284,11 +294,13 @@ struct MainWindowView: View {
                         .padding(.bottom, 30)
                 case .detail(let id):
                     if let app = store.applications.first(where: { $0.id == id }) {
-                        DetailSheet(app: app,
-                                    onEdit: { sheet = .add(app) },
-                                    onClose: { sheet = nil })
-                            .padding(.top, 40)
-                            .padding(.bottom, 26)
+                        DetailSheet(
+                            app: app,
+                            onEdit: { sheet = .add(app) },
+                            onClose: { sheet = nil }
+                        )
+                        .padding(.top, 40)
+                        .padding(.bottom, 26)
                     }
                 case .implementations:
                     ImplementationsSheet { sheet = nil }

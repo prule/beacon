@@ -29,13 +29,15 @@ struct MenuBarPopoverView: View {
                     .padding(.bottom, 6)
 
                 if store.needsAttention.isEmpty {
-                    Text(store.applications.isEmpty
-                         ? "No applications configured yet."
-                         : "Every application reported UP on the last check.")
-                        .font(Theme.ui(12))
-                        .foregroundStyle(Theme.muted)
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 12)
+                    Text(
+                        store.applications.isEmpty
+                            ? "No applications configured yet."
+                            : "Every application reported UP on the last check."
+                    )
+                    .font(Theme.ui(12))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 12)
                 } else {
                     // The popover window gives the scroll view no height of its own,
                     // so it is sized to its rows and capped.

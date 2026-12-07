@@ -111,21 +111,29 @@ struct Implementation: Codable, Hashable, Identifiable {
     var mappingRows: [(label: String, value: String)] {
         switch engine {
         case .actuator:
-            return [("VERSION", "$.build.version → falls back to $.git.tags[0]"),
-                    ("HEALTH", "$.status  ·  UP / OUT_OF_SERVICE / DOWN / UNKNOWN")]
+            return [
+                ("VERSION", "$.build.version → falls back to $.git.tags[0]"),
+                ("HEALTH", "$.status  ·  UP / OUT_OF_SERVICE / DOWN / UNKNOWN"),
+            ]
         case .plainText:
-            return [("VERSION", "response body, trimmed"),
-                    ("HEALTH", "2xx → UP  ·  anything else → DOWN")]
+            return [
+                ("VERSION", "response body, trimmed"),
+                ("HEALTH", "2xx → UP  ·  anything else → DOWN"),
+            ]
         case .json where mappingIsPerApplication:
-            return [("VERSION", "per-app JSONPath"),
-                    ("HEALTH", "per-app JSONPath + UP value list")]
+            return [
+                ("VERSION", "per-app JSONPath"),
+                ("HEALTH", "per-app JSONPath + UP value list"),
+            ]
         case .json:
             var health = mapping.healthJSONPath.isEmpty ? "HTTP status" : mapping.healthJSONPath
             if !mapping.upValues.isEmpty { health += "  ·  UP: " + mapping.upValues.joined(separator: ", ") }
             if !mapping.degradedValues.isEmpty { health += "  ·  DEGRADED: " + mapping.degradedValues.joined(separator: ", ") }
             if !mapping.downValues.isEmpty { health += "  ·  DOWN: " + mapping.downValues.joined(separator: ", ") }
-            return [("VERSION", mapping.versionJSONPath.isEmpty ? "—" : mapping.versionJSONPath),
-                    ("HEALTH", health)]
+            return [
+                ("VERSION", mapping.versionJSONPath.isEmpty ? "—" : mapping.versionJSONPath),
+                ("HEALTH", health),
+            ]
         }
     }
 
@@ -135,15 +143,17 @@ struct Implementation: Codable, Hashable, Identifiable {
         case .actuator: return ("$.build.version", "$.status")
         case .plainText: return ("body", "HTTP status")
         case .json:
-            return (mapping.versionJSONPath.isEmpty ? "$.build.version" : mapping.versionJSONPath,
-                    mapping.healthJSONPath.isEmpty ? "$.status" : mapping.healthJSONPath)
+            return (
+                mapping.versionJSONPath.isEmpty ? "$.build.version" : mapping.versionJSONPath,
+                mapping.healthJSONPath.isEmpty ? "$.status" : mapping.healthJSONPath
+            )
         }
     }
 
     /// Which extra endpoint fields the add-application form should show.
     var formFields: [AdapterFormField] {
         var fields: [AdapterFormField] = [
-            .init(key: .versionPath, label: "Version path", hint: "optional", mono: true, span: 1),
+            .init(key: .versionPath, label: "Version path", hint: "optional", mono: true, span: 1)
         ]
         if engine == .json && mappingIsPerApplication {
             fields.append(.init(key: .versionJSONPath, label: "Version JSONPath", hint: "", mono: true, span: 1))
@@ -189,9 +199,10 @@ struct Implementation: Codable, Hashable, Identifiable {
         hint: "JSONPath required per value",
         defaultVersionPath: "/info",
         defaultHealthPath: "/health",
-        mapping: ValueMapping(versionJSONPath: "$.build.version",
-                              healthJSONPath: "$.status",
-                              upValues: ["UP", "ok", "healthy"]),
+        mapping: ValueMapping(
+            versionJSONPath: "$.build.version",
+            healthJSONPath: "$.status",
+            upValues: ["UP", "ok", "healthy"]),
         mappingIsPerApplication: true
     )
 

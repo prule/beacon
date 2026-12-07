@@ -31,10 +31,12 @@ struct ImplementationsSheet: View {
                     Text("Implementations")
                         .font(Theme.display(16))
                         .foregroundStyle(Theme.ink)
-                    Text("How Beacon reads a version or health payload. Built-ins ship with the app; custom ones map your own response shape.")
-                        .font(Theme.ui(12))
-                        .foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(
+                        "How Beacon reads a version or health payload. Built-ins ship with the app; custom ones map your own response shape."
+                    )
+                    .font(Theme.ui(12))
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
                 Button("New implementation") {
@@ -86,8 +88,11 @@ struct ImplementationsSheet: View {
                     FormField(label: "Health JSONPath", placeholder: "$.state.overall", mono: true, text: $draft.healthJSONPath)
                 }
                 HStack(alignment: .bottom, spacing: 12) {
-                    FormField(label: "UP when value is", hint: "comma separated", placeholder: "green, live", mono: true, text: $draft.upValues)
-                    FormField(label: "DEGRADED when", hint: "comma separated", placeholder: "amber, partial", mono: true, text: $draft.degradedValues)
+                    FormField(
+                        label: "UP when value is", hint: "comma separated", placeholder: "green, live", mono: true, text: $draft.upValues)
+                    FormField(
+                        label: "DEGRADED when", hint: "comma separated", placeholder: "amber, partial", mono: true,
+                        text: $draft.degradedValues)
                 }
                 FormField(label: "DOWN when", hint: "comma separated", placeholder: "red, halted", mono: true, text: $draft.downValues)
             }
@@ -108,11 +113,12 @@ struct ImplementationsSheet: View {
     }
 
     private func save() {
-        let mapping = ValueMapping(versionJSONPath: draft.versionJSONPath.trimmingCharacters(in: .whitespaces),
-                                   healthJSONPath: draft.healthJSONPath.trimmingCharacters(in: .whitespaces),
-                                   upValues: Prober.splitList(draft.upValues),
-                                   degradedValues: Prober.splitList(draft.degradedValues),
-                                   downValues: Prober.splitList(draft.downValues))
+        let mapping = ValueMapping(
+            versionJSONPath: draft.versionJSONPath.trimmingCharacters(in: .whitespaces),
+            healthJSONPath: draft.healthJSONPath.trimmingCharacters(in: .whitespaces),
+            upValues: Prober.splitList(draft.upValues),
+            degradedValues: Prober.splitList(draft.degradedValues),
+            downValues: Prober.splitList(draft.downValues))
         var implementation = Implementation(
             id: editingID ?? "",
             name: draft.name.trimmingCharacters(in: .whitespaces),
@@ -229,14 +235,15 @@ struct ImplementationsSheet: View {
 
     private func beginEditing(_ implementation: Implementation) {
         editingID = implementation.id
-        draft = CustomDraft(name: implementation.name,
-                            versionPath: implementation.defaultVersionPath,
-                            healthPath: implementation.defaultHealthPath,
-                            versionJSONPath: implementation.mapping.versionJSONPath,
-                            healthJSONPath: implementation.mapping.healthJSONPath,
-                            upValues: implementation.mapping.upValues.joined(separator: ", "),
-                            degradedValues: implementation.mapping.degradedValues.joined(separator: ", "),
-                            downValues: implementation.mapping.downValues.joined(separator: ", "))
+        draft = CustomDraft(
+            name: implementation.name,
+            versionPath: implementation.defaultVersionPath,
+            healthPath: implementation.defaultHealthPath,
+            versionJSONPath: implementation.mapping.versionJSONPath,
+            healthJSONPath: implementation.mapping.healthJSONPath,
+            upValues: implementation.mapping.upValues.joined(separator: ", "),
+            degradedValues: implementation.mapping.degradedValues.joined(separator: ", "),
+            downValues: implementation.mapping.downValues.joined(separator: ", "))
         editorOpen = true
     }
 }

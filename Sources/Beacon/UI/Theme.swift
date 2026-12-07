@@ -1,5 +1,5 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 
 /// Colours, type and small shared primitives, taken from the design bundle.
 enum Theme {
@@ -70,18 +70,20 @@ enum Theme {
     }
 
     static func mono(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        hasPlexMono ? .custom("IBM Plex Mono", size: size).weight(weight)
-                    : .system(size: size, weight: weight, design: .monospaced)
+        hasPlexMono
+            ? .custom("IBM Plex Mono", size: size).weight(weight)
+            : .system(size: size, weight: weight, design: .monospaced)
     }
 }
 
 extension Color {
     init(hex: UInt32) {
-        self.init(.sRGB,
-                  red: Double((hex >> 16) & 0xff) / 255,
-                  green: Double((hex >> 8) & 0xff) / 255,
-                  blue: Double(hex & 0xff) / 255,
-                  opacity: 1)
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xff) / 255,
+            green: Double((hex >> 8) & 0xff) / 255,
+            blue: Double(hex & 0xff) / 255,
+            opacity: 1)
     }
 }
 
@@ -200,7 +202,9 @@ struct Segmented<Value: Hashable>: View {
         HStack(spacing: 2) {
             ForEach(options, id: \.value) { option in
                 let active = option.value == selection
-                Button { selection = option.value } label: {
+                Button {
+                    selection = option.value
+                } label: {
                     Text(option.label)
                         .font(Theme.ui(12, .semibold))
                         .foregroundStyle(active ? Theme.ink : Theme.muted)
@@ -244,17 +248,21 @@ struct FormField: View {
                         .foregroundStyle(Theme.faint)
                 }
             }
-            TextField("", text: $text, prompt: Text(placeholder)
-                .font(mono ? Theme.mono(12) : Theme.ui(12))
-                .foregroundColor(Theme.faint))
-                .textFieldStyle(.plain)
-                .font(mono ? Theme.mono(12) : Theme.ui(12))
-                .foregroundStyle(Theme.ink)
-                .focused($focused)
-                .padding(.horizontal, 10)
-                .frame(height: 32)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Theme.panel))
-                .overlay(RoundedRectangle(cornerRadius: 8)
+            TextField(
+                "", text: $text,
+                prompt: Text(placeholder)
+                    .font(mono ? Theme.mono(12) : Theme.ui(12))
+                    .foregroundColor(Theme.faint)
+            )
+            .textFieldStyle(.plain)
+            .font(mono ? Theme.mono(12) : Theme.ui(12))
+            .foregroundStyle(Theme.ink)
+            .focused($focused)
+            .padding(.horizontal, 10)
+            .frame(height: 32)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Theme.panel))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(focused ? Theme.accent : Theme.borderStrong, lineWidth: 1))
         }
     }

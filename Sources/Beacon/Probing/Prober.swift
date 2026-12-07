@@ -53,9 +53,11 @@ struct Prober {
 
     // MARK: - Health
 
-    private func readHealth(exchange: RawExchange?,
-                            app: ServiceApp,
-                            implementation: Implementation) -> (state: HealthState, components: [HealthComponent], note: String?) {
+    private func readHealth(
+        exchange: RawExchange?,
+        app: ServiceApp,
+        implementation: Implementation
+    ) -> (state: HealthState, components: [HealthComponent], note: String?) {
         guard let exchange else {
             // No health endpoint configured: fall back to whether the version call worked.
             return (.unknown, [], "No health path configured")
@@ -82,10 +84,12 @@ struct Prober {
             return (state, components, note)
 
         case .json:
-            let mapping = implementation.mappingIsPerApplication
-                ? ValueMapping(versionJSONPath: app.versionJSONPath,
-                               healthJSONPath: app.healthJSONPath,
-                               upValues: Self.splitList(app.upValues.isEmpty ? "UP, ok, healthy" : app.upValues))
+            let mapping =
+                implementation.mappingIsPerApplication
+                ? ValueMapping(
+                    versionJSONPath: app.versionJSONPath,
+                    healthJSONPath: app.healthJSONPath,
+                    upValues: Self.splitList(app.upValues.isEmpty ? "UP, ok, healthy" : app.upValues))
                 : implementation.mapping
 
             guard !mapping.healthJSONPath.isEmpty else {
@@ -152,9 +156,11 @@ struct Prober {
 
     // MARK: - Version
 
-    private func readVersion(exchange: RawExchange?,
-                             app: ServiceApp,
-                             implementation: Implementation) -> String? {
+    private func readVersion(
+        exchange: RawExchange?,
+        app: ServiceApp,
+        implementation: Implementation
+    ) -> String? {
         guard let exchange, exchange.error == nil else { return nil }
 
         switch implementation.engine {
@@ -171,7 +177,8 @@ struct Prober {
             return nil
 
         case .json:
-            let path = implementation.mappingIsPerApplication
+            let path =
+                implementation.mappingIsPerApplication
                 ? app.versionJSONPath
                 : implementation.mapping.versionJSONPath
             guard !path.isEmpty, let json = jsonObject(from: exchange.body) else { return nil }

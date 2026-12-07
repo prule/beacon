@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Project tasks. Everything runs locally: there is no GitHub Actions CI
+# (deliberate, to save Action minutes — see CLAUDE.md "Deviations").
+#
+#   ./run setup      register the git hooks for this clone
+#   ./run build      debug build of the Swift package
+#   ./run app        build build/Beacon.app (pass --run to launch it)
+#   ./run test       swift test
+#   ./run lint       swift format lint --strict
+#   ./run format     swift format in place
+#   ./run coverage   swift test with coverage, written to coverage/lcov.info
+#   ./run verify     lint, build, test — the done-check; the pre-push hook runs it
+#   ./run mocks      start the local mock services (scripts/mock-server.sh)
+set -euo pipefail
+cd "$(dirname "$0")"
+
+SWIFT_PATHS=(Package.swift Sources Tests)
+
+cmd="${1:-verify}"
+[ $# -gt 0 ] && shift
+
+case "$cmd" in
+  setup)
+    git config core.hooksPath .githooks
+    echo "git hooks enabled (.githooks)"
+    ;;
+  build) swift build "$@" ;;
+  app) scripts/build-app.sh "$@" ;;
+  test) swift test "$@" ;;
+  lint) swift format lint --strict --recursive --parallel "${SWIFT_PATHS[@]}" ;;
+  format) swift format --in-place --recursive --parallel "${SWIFT_PATHS[@]}" ;;
+  coverage)
+    swift test --enable-code-coverage
+    mkdir -p coverage
+    bin="$(swift build --show-bin-path)"
+    xcrun llvm-cov export -format=lcov \
+      -instr-profile "$bin/codecov/default.profdata" \
+      "$bin/BeaconTests.xctest/Contents/MacOS/BeaconTests" \
+      -ignore-filename-regex '(\.build|Tests)/' > coverage/lcov.info
+    echo "wrote coverage/lcov.info"
+    ;;
+  verify)
+    "$0" lint
+    "$0" build
+    "$0" test
+    ;;
+  mocks) exec scripts/mock-server.sh "$@" ;;
+  *)
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2
+    ;;
+esac
