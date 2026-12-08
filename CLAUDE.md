@@ -46,13 +46,13 @@ Beacon follows `technologies/macos-native.md` as written: SwiftPM only (never an
 - Format and lint: swift-format (`.swift-format`), run by `./run lint` and the pre-commit hook
 - Types: the Swift compiler
 - Tests and coverage: Swift Testing; `./run coverage` writes lcov
-- Enforcement: the pre-push hook runs `./run verify`, which builds the bundle and runs the tests. There is no CI, because every check needs macOS (`technologies/quality-gates.md`; first decided in `docs/adr/0002-local-verification-instead-of-ci.md`)
+- Enforcement: the pre-push hook runs `./run verify`, which builds the bundle and runs the tests. There is no CI build, because every check needs macOS. The only workflow is release-please, which runs on Linux (`technologies/quality-gates.md`; first decided in `docs/adr/0002-local-verification-instead-of-ci.md`)
 - Static analysis: skipped, because the SonarQube server has no Swift analyser
 - Dependencies: Renovate. Nothing checks its pull requests, so check one out and run `./run verify` before you merge it.
 
 ## Releasing
 
-Every PR bumps the version in `Resources/Info.plist`. Bump `CFBundleShortVersionString` by the PR's Conventional Commit type: `fix` → patch, `feat` → minor, `!` or `BREAKING CHANGE` → major, anything else → patch. Leave `CFBundleVersion` alone: `scripts/build-app.sh` replaces it in the bundle with the git commit, and the About panel shows that in brackets after the version.
+release-please sets the version (`documentation/commits.md`): on every push to `main` its workflow opens or updates a release PR, and merging that PR bumps `CFBundleShortVersionString` in `Resources/Info.plist` from the Conventional Commits since the last release, writes `CHANGELOG.md` and tags the release. Never bump the version by hand. `scripts/build-app.sh` sets `CFBundleVersion` to the git commit, and the About panel shows it in brackets after the version (`technologies/about.md`).
 
 Unsigned for distribution: the bundle is ad-hoc signed, which is enough on the developer's own Mac. Before anyone else runs it, add a Developer ID signature and notarisation (`technologies/macos-native.md`).
 
