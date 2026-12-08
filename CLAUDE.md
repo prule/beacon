@@ -52,7 +52,7 @@ Beacon follows `technologies/macos-native.md` as written: SwiftPM only (never an
 
 ## Releasing
 
-Every PR bumps the version in `Resources/Info.plist`. Bump `CFBundleShortVersionString` by the PR's Conventional Commit type: `fix` → patch, `feat` → minor, `!` or `BREAKING CHANGE` → major, anything else → patch. Add 1 to `CFBundleVersion`. The About panel shows both, plus the git commit that `scripts/build-app.sh` stamps into the bundle.
+Every PR bumps the version in `Resources/Info.plist`. Bump `CFBundleShortVersionString` by the PR's Conventional Commit type: `fix` → patch, `feat` → minor, `!` or `BREAKING CHANGE` → major, anything else → patch. Set `CFBundleVersion` to the same value. The About panel shows it, plus the git commit that `scripts/build-app.sh` stamps into the bundle.
 
 Unsigned for distribution: the bundle is ad-hoc signed, which is enough on the developer's own Mac. Before anyone else runs it, add a Developer ID signature and notarisation (`technologies/macos-native.md`).
 
