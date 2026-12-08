@@ -100,10 +100,7 @@ enum AboutPanel {
             string: "github.com/prule/beacon",
             attributes: [.link: repoURL, .paragraphStyle: centered])
         NSApp.activate(ignoringOtherApps: true)
-        var options: [NSApplication.AboutPanelOptionKey: Any] = [.credits: credits]
-        // In brackets after the version: build-app.sh's GitCommit, never the build number ("" hides the brackets).
-        options[.version] = Bundle.main.infoDictionary?["GitCommit"] as? String ?? ""
-        NSApp.orderFrontStandardAboutPanel(options: options)
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
     }
 }
 
