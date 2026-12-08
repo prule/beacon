@@ -30,6 +30,8 @@ Read the five index files at the start of any task that changes code or design. 
 
 `docs/constitution/` is vendored from github.com/prule/principles. **Never edit it here.** Change it upstream, then pull with `git subtree pull --prefix docs/constitution constitution main --squash`.
 
+**Where these docs and the code disagree, the code is the truth about what exists.** If a path, command, name or convention described here doesn't match the code, follow the code, say so, and fix the doc in the same change. Rules are different: when code breaks a rule in the constitution or under Boundaries, point it out rather than copy it.
+
 `openspec/` holds the specs and change proposals. Behaviour is specified before it's implemented. Git: never commit to `main`. Use a `<type>/<slug>` branch, Conventional Commits, a PR and a squash-merge. Exception: merge a PR that adds or pulls `docs/constitution/` with a merge commit, because a squash removes the `git-subtree-split` line that `git subtree pull` needs.
 
 ## Boundaries
