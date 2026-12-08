@@ -17,6 +17,16 @@ struct MenuBarPopoverView: View {
                     .font(Theme.mono(11, .medium))
                     .monospacedDigit()
                     .foregroundStyle(Theme.muted)
+                Button {
+                    NSApp.activate(ignoringOtherApps: true)
+                    NSApp.orderFrontStandardAboutPanel(nil)
+                } label: {
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(Theme.muted)
+                }
+                .buttonStyle(.plain)
+                .help("About Beacon")
+                .accessibilityLabel("About Beacon")
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 13)
