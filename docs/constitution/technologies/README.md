@@ -8,9 +8,12 @@ The preferred stack. Principles are universal and patterns are conditional — *
 
 ```
 Does a user interact with it?
-├─ Yes → React PWA        (react-pwa.md)
+├─ Yes, in a browser or on a phone → React PWA          (react-pwa.md)
 │         Should it work offline?
 │         └─ Yes → local-first.md
+├─ Yes, on the desktop, and it needs OS access a PWA lacks
+│   ├─ macOS only (menu bar, notifications, OS hooks) → native SwiftUI   (macos-native.md)
+│   └─ cross-platform → Electron (electron.md), or Tauri if size matters (packaging.md)
 └─ No  → a service or job (spring-boot-kotlin.md)
 
 Does it need a backend?
@@ -45,6 +48,8 @@ Where does it run?
 | Environment | The dev VM, SonarQube edition, tool facts that date | [environment.md](environment.md) |
 | Repo layout | pnpm workspace monorepo | [repo-structure.md](repo-structure.md) |
 | Native shells | PWA first; Capacitor or Tauri only on demand | [packaging.md](packaging.md) |
+| Desktop, cross-platform | Electron: electron-vite + electron-builder, sandboxed renderer, typed IPC | [electron.md](electron.md) |
+| Desktop, macOS only | SwiftUI + AppKit via SwiftPM, Swift 6, no Xcode project | [macos-native.md](macos-native.md) |
 
 ## Testing
 
@@ -54,6 +59,8 @@ Where does it run?
 | Browser e2e | Playwright, **Screenplay pattern** ([../patterns/screenplay.md](../patterns/screenplay.md)) |
 | Kotlin unit | JUnit 5 + MockK |
 | Kotlin integration | Testcontainers (real Postgres, never H2) |
+| Electron e2e | Playwright `_electron`, against the packaged build |
+| Swift unit | Swift Testing, via `swift test` |
 
 ## Standing rules
 
@@ -63,7 +70,7 @@ Where does it run?
 - **Pin every version.** Node in `.node-version`, pnpm in `packageManager`, dependencies exact. Reproducible builds are not optional.
 - **Contract first for REST.** The OpenAPI spec is written and reviewed before the implementation; server interfaces and clients are generated from it, never the other way round.
 - **Generate types, never hand-write them** across a boundary that owns a schema. Validate at runtime with Zod anyway.
-- **Cross-platform means PWA first.** A native shell is a cost, taken deliberately.
+- **Cross-platform means PWA first.** A native shell is a cost, taken deliberately. A desktop app that needs the OS is a listed choice (Electron, native SwiftUI), not a deviation; record which one in an ADR.
 - **Prefer the lower rung.** Supabase before Spring Boot, PWA before Capacitor, plain pnpm before Turborepo. Escalate on evidence, not anticipation — `../principles/kiss.md`, `../principles/yagni.md`, `../principles/measure-first.md`.
 
 ## Deviating
