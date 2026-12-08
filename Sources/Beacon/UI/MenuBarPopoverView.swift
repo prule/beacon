@@ -3,6 +3,7 @@ import SwiftUI
 /// The status-item popover: what needs attention, and the two things you'd do about it.
 struct MenuBarPopoverView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.openWindow) private var openWindow
     let openDashboard: () -> Void
 
     var body: some View {
@@ -26,6 +27,16 @@ struct MenuBarPopoverView: View {
                 .buttonStyle(.plain)
                 .help("About Beacon")
                 .accessibilityLabel("About Beacon")
+                Button {
+                    NSApp.activate(ignoringOtherApps: true)
+                    openWindow(id: WindowID.feedback)
+                } label: {
+                    Image(systemName: "bubble.left")
+                        .foregroundStyle(Theme.muted)
+                }
+                .buttonStyle(.plain)
+                .help("Send Feedback")
+                .accessibilityLabel("Send Feedback")
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 13)

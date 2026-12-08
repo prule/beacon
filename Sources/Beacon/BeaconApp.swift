@@ -37,12 +37,21 @@ struct BeaconApp: App {
             }
         }
         .menuBarExtraStyle(.window)
+
+        Window("Send Feedback", id: WindowID.feedback) {
+            FeedbackView()
+                .preferredColorScheme(.light)
+        }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
+        .commandsRemoved()
     }
 
     @CommandsBuilder
     private var commands: some Commands {
         CommandGroup(replacing: .appInfo) {
             Button("About Beacon") { AboutPanel.show() }
+            Button("Send Feedback…") { openWindow(id: WindowID.feedback) }
         }
         CommandGroup(replacing: .newItem) {
             Button("Add Application…") {
@@ -86,6 +95,7 @@ struct BeaconApp: App {
 
 enum WindowID {
     static let main = "beacon.main"
+    static let feedback = "beacon.feedback"
 }
 
 /// The standard About panel, with a link to the source in the credits.
