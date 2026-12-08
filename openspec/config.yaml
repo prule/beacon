@@ -38,11 +38,9 @@ context: |
   Adding an adapter = a new AdapterEngine case plus a branch in Prober's
   readHealth / readVersion.
 
-  Deliberate exceptions to the constitution defaults:
-  - Native SwiftUI/AppKit app via SwiftPM, not a React PWA
-    (technologies/packaging.md) — docs/adr/0001-native-swiftui-app.md
-  - No CI; local pre-push `./run verify` is the gate
-    (technologies/quality-gates.md) — docs/adr/0002-local-verification-instead-of-ci.md
-  - No e2e suite (follows from 0001).
+  Stack: technologies/macos-native.md, as written. Native SwiftUI via SwiftPM,
+  no CI (the pre-push `./run verify` is the gate) and no e2e suite are its
+  defaults, not exceptions; ADRs 0001 and 0002 record the history. There are
+  no deliberate exceptions to the constitution defaults.
   Gate tools (swift-format, Swift Testing) and the SonarQube skip (no Swift
   analyser) are listed in CLAUDE.md.

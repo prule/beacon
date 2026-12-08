@@ -6,7 +6,7 @@ A native macOS dashboard that shows the health and version of configured service
 
 ```bash
 ./run setup      # once per clone: registers .githooks (pre-commit formats, pre-push verifies)
-./run verify     # lint, build, test (the done-check)
+./run verify     # lint, build build/Beacon.app, test (the done-check)
 ./run test       # swift test (Swift Testing; no network, HTTP is stubbed)
 ./run format     # swift format in place
 ./run app --run  # build build/Beacon.app and launch it
@@ -34,7 +34,8 @@ Read the five index files at the start of any task that changes code or design. 
 
 ## Boundaries
 
-- SwiftPM only. Never add an `.xcodeproj` and never use `xcodebuild`. Keep it free of third-party dependencies unless a proposal makes the case.
+Beacon follows `technologies/macos-native.md` as written: SwiftPM only (never an `.xcodeproj` or `xcodebuild`), Swift 6 mode, no third-party dependencies unless a proposal makes the case, thin views over tested structs. What it adds here:
+
 - New adapter: add an `AdapterEngine` case and a branch in `Prober.readHealth` / `readVersion`, plus tests in `Tests/BeaconTests/ProberTests.swift`.
 - `configurable-macos-service-dashboard/` is the original design hand-off. It's reference only, so don't edit it.
 
@@ -43,12 +44,14 @@ Read the five index files at the start of any task that changes code or design. 
 - Format and lint: swift-format (`.swift-format`), run by `./run lint` and the pre-commit hook
 - Types: the Swift compiler
 - Tests and coverage: Swift Testing; `./run coverage` writes lcov
-- Enforcement: the pre-push hook runs `./run verify`. There is no CI: `docs/adr/0002-local-verification-instead-of-ci.md`
+- Enforcement: the pre-push hook runs `./run verify`, which builds the bundle and runs the tests. There is no CI, because every check needs macOS (`technologies/quality-gates.md`; first decided in `docs/adr/0002-local-verification-instead-of-ci.md`)
 - Static analysis: skipped, because the SonarQube server has no Swift analyser
 - Dependencies: Renovate. Nothing checks its pull requests, so check one out and run `./run verify` before you merge it.
 
+## Releasing
+
+Unsigned for distribution: the bundle is ad-hoc signed, which is enough on the developer's own Mac. Before anyone else runs it, add a Developer ID signature and notarisation (`technologies/macos-native.md`).
+
 ## Deviations from the constitution
 
-- Native SwiftUI app via SwiftPM, not a React PWA, so there's no e2e suite: `docs/adr/0001-native-swiftui-app.md`
-
-These are also recorded in `openspec/config.yaml`.
+None. A native SwiftUI app with no CI and no e2e suite is the constitution's default for a macOS-only tool (`technologies/macos-native.md`). `docs/adr/0001-native-swiftui-app.md` and `docs/adr/0002-local-verification-instead-of-ci.md` record how Beacon got there, before the constitution said so.

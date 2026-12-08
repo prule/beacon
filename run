@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Project tasks. Everything runs locally: there is no GitHub Actions CI
-# (deliberate, to save Action minutes — see CLAUDE.md "Deviations").
+# Project tasks. Everything runs locally: there is no GitHub Actions CI, because
+# every check needs macOS (CLAUDE.md "Quality gates").
 #
 #   ./run setup      register the git hooks for this clone
 #   ./run build      debug build of the Swift package
@@ -9,7 +9,7 @@
 #   ./run lint       swift format lint --strict
 #   ./run format     swift format in place
 #   ./run coverage   swift test with coverage, written to coverage/lcov.info
-#   ./run verify     lint, build, test — the done-check; the pre-push hook runs it
+#   ./run verify     lint, build the .app, test — the done-check; the pre-push hook runs it
 #   ./run mocks      start the local mock services (scripts/mock-server.sh)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -41,7 +41,7 @@ case "$cmd" in
     ;;
   verify)
     "$0" lint
-    "$0" build
+    "$0" app --debug
     "$0" test
     ;;
   mocks) exec scripts/mock-server.sh "$@" ;;
