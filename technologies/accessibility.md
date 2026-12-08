@@ -13,6 +13,7 @@ Target **WCAG 2.1 AA**. Accessibility is a requirement of the work, not a later 
 - **Never let colour be the only signal.** An error needs an icon or text as well as a red border — this covers colour blindness *and* greyscale printing.
 - Meaningful images need `alt`; decorative ones need `alt=""`. Never omit the attribute.
 - Headings descend in order. Do not pick a level for its font size.
+- **Desktop apps too.** An Electron renderer follows every rule here. A native macOS app uses standard controls and gives each icon-only control an `accessibilityLabel` (`macos-native.md`); check it with VoiceOver.
 - Provide a skip link to main content, and honour `prefers-reduced-motion`.
 
 ## Testing

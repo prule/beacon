@@ -6,7 +6,7 @@ Design rules for agents building software, in five parts. The first three are ti
 |---|---|---|
 | **[Principles](principles/README.md)** | Universal — apply to every decision | 12 files |
 | **[Patterns](patterns/README.md)** | Conditional — apply when the problem has that shape | 14 files |
-| **[Technologies](technologies/README.md)** | Chosen defaults — deviate only for a stated reason | 17 files |
+| **[Technologies](technologies/README.md)** | Chosen defaults — deviate only for a stated reason | 19 files |
 | **[Documentation](documentation/README.md)** | Standards — how to document what you build | 9 files |
 | **[Workflow](workflow/README.md)** | Universal — how every task is carried out | 4 files |
 
@@ -108,7 +108,8 @@ Other installation options, with trade-offs, are in [INSTALL.md](INSTALL.md).
 | Quality gates | Format, lint, types, coverage, SonarQube, Renovate, as roles in any stack |
 | Repo layout | pnpm workspace monorepo |
 | Native shells | PWA first; Capacitor or Tauri only on demand |
-| Testing | Vitest · Playwright + Screenplay · JUnit 5 + MockK · Testcontainers |
+| Desktop | Electron when cross-platform; native SwiftUI via SwiftPM when macOS only |
+| Testing | Vitest · Playwright + Screenplay · JUnit 5 + MockK · Testcontainers · Swift Testing |
 
 Decision tree and the full rules in [technologies/README.md](technologies/README.md).
 
@@ -141,7 +142,7 @@ Full rules in [documentation/README.md](documentation/README.md). Text that agen
 ```
 principles/    12 files — universal rules
 patterns/      14 files — conditional designs, each with "when not to use this"
-technologies/  17 files — the chosen stack, with a decision tree
+technologies/  19 files — the chosen stack, with a decision tree
 documentation/ 9 files — what to document and where it lives
 workflow/      4 files — how every task is carried out
 ```
