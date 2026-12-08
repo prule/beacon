@@ -29,6 +29,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Beacon"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# The About panel shows this next to the version.
+/usr/libexec/PlistBuddy -c "Add :GitCommit string $(git describe --always --dirty 2>/dev/null || echo unknown)" "$APP/Contents/Info.plist"
 
 # Ad-hoc signature: enough for the app to hold a stable identity for notifications.
 codesign --force --sign - --timestamp=none "$APP" >/dev/null 2>&1 || \
