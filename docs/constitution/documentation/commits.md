@@ -23,7 +23,7 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`, `chore`
 - Never commit secrets, generated build output, or `.env` files.
 
 ## Changelog & versioning
-Generated from commit history in CI — release-please by default; Changesets when publishing versioned packages from the monorepo. `CHANGELOG.md` is a generated artefact: **never hand-edit it**. Semantic version follows from the types since the last release.
+Generated from commit history in CI — release-please by default; Changesets when publishing versioned packages from the monorepo. `CHANGELOG.md` is a generated artefact: **never hand-edit it**. Semantic version follows from the types since the last release. release-please also writes the version into platform files such as `Info.plist` or `build.gradle.kts` through `extra-files`, so no one bumps a version by hand. A build number is not a version: the build sets it from the commit (`../technologies/about.md`).
 
 ## Smells
 "fix stuff", "wip", a hand-edited changelog, `feat:` on an internal refactor, one commit touching four unrelated concerns, a breaking change with no footer, a body that restates the diff.
