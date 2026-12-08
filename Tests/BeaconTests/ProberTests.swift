@@ -14,6 +14,8 @@ final class StubProtocol: URLProtocol {
     }
 
     private static let lock = NSLock()
+    // A URLProtocol is created by URLSession, so the stub's replies must be static. Every read and
+    // write takes `lock`, which the compiler can't see: hence nonisolated(unsafe), in a test only.
     nonisolated(unsafe) private static var replies: [String: Reply] = [:]
 
     static func stub(_ url: String, _ reply: Reply) {
