@@ -18,8 +18,7 @@ struct MenuBarPopoverView: View {
                     .monospacedDigit()
                     .foregroundStyle(Theme.muted)
                 Button {
-                    NSApp.activate(ignoringOtherApps: true)
-                    NSApp.orderFrontStandardAboutPanel(nil)
+                    AboutPanel.show()
                 } label: {
                     Image(systemName: "info.circle")
                         .foregroundStyle(Theme.muted)

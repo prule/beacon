@@ -41,6 +41,9 @@ struct BeaconApp: App {
 
     @CommandsBuilder
     private var commands: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("About Beacon") { AboutPanel.show() }
+        }
         CommandGroup(replacing: .newItem) {
             Button("Add Application…") {
                 NotificationCenter.default.post(name: .beaconOpenAddSheet, object: nil)
@@ -83,6 +86,22 @@ struct BeaconApp: App {
 
 enum WindowID {
     static let main = "beacon.main"
+}
+
+/// The standard About panel, with a link to the source in the credits.
+@MainActor
+enum AboutPanel {
+    static let repoURL = URL(string: "https://github.com/prule/beacon")!
+
+    static func show() {
+        let centered = NSMutableParagraphStyle()
+        centered.alignment = .center
+        let credits = NSAttributedString(
+            string: "github.com/prule/beacon",
+            attributes: [.link: repoURL, .paragraphStyle: centered])
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+    }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
