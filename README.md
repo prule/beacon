@@ -10,8 +10,8 @@ Built as a native SwiftUI app with no external dependencies, from the design bun
 ## Build and run
 
 ```bash
-scripts/build-app.sh --run      # release build → build/Beacon.app, then launch
-scripts/build-app.sh --debug    # faster build for iterating
+./run build                     # release build → build/Beacon.app
+./run dev                       # faster debug build/Beacon.app, then launch
 swift build && swift run        # runs without a bundle (no menu-bar item, no notifications)
 ```
 
@@ -21,6 +21,8 @@ Only the Command Line Tools are required; there is no Xcode project.
 
 ```bash
 ./run setup      # once per clone: enables the git hooks
+./run dev        # build a debug Beacon.app and launch it
+./run test       # format, lint, tests
 ./run verify     # swift-format lint, build, tests
 ```
 

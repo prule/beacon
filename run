@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Project tasks. Everything runs locally: there is no GitHub Actions CI, because
+# Project tasks: ./run <task>. Everything runs locally: there is no CI build, because
 # every check needs macOS (CLAUDE.md "Quality gates").
 #
-#   ./run setup      register the git hooks for this clone
-#   ./run build      debug build of the Swift package
-#   ./run app        build build/Beacon.app (pass --run to launch it)
-#   ./run test       swift test
-#   ./run lint       swift format lint --strict
-#   ./run format     swift format in place
-#   ./run coverage   swift test with coverage, written to coverage/lcov.info
-#   ./run verify     lint, build the .app, test — the done-check; the pre-push hook runs it
-#   ./run mocks      start the local mock services (scripts/mock-server.sh)
+#   setup      register the git hooks for this clone
+#   dev        build a debug build/Beacon.app and launch it
+#   build      build a release build/Beacon.app
+#   test       format, lint, then swift test
+#   verify     the done-check: lint, build the .app, test; the pre-push hook runs it
+#   lint       swift format lint --strict
+#   format     swift format in place
+#   coverage   swift test with coverage, written to coverage/lcov.info
+#   mocks      start the local mock services (scripts/mock-server.sh)
 set -euo pipefail
 cd "$(dirname "$0")"
 
 SWIFT_PATHS=(Package.swift Sources Tests)
 
-cmd="${1:-verify}"
+cmd="${1:-help}"
 [ $# -gt 0 ] && shift
 
 case "$cmd" in
@@ -24,9 +24,13 @@ case "$cmd" in
     git config core.hooksPath .githooks
     echo "git hooks enabled (.githooks)"
     ;;
-  build) swift build "$@" ;;
-  app) scripts/build-app.sh "$@" ;;
-  test) swift test "$@" ;;
+  dev) scripts/build-app.sh --debug --run ;;
+  build) scripts/build-app.sh --release ;;
+  test)
+    "$0" format
+    "$0" lint
+    swift test "$@"
+    ;;
   lint) swift format lint --strict --recursive --parallel "${SWIFT_PATHS[@]}" ;;
   format) swift format --in-place --recursive --parallel "${SWIFT_PATHS[@]}" ;;
   coverage)
@@ -41,12 +45,14 @@ case "$cmd" in
     ;;
   verify)
     "$0" lint
-    "$0" app --debug
-    "$0" test
+    scripts/build-app.sh --debug
+    swift test
     ;;
   mocks) exec scripts/mock-server.sh "$@" ;;
+  help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
   *)
-    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    echo "unknown task: $cmd" >&2
+    "$0" help >&2
     exit 2
     ;;
 esac
