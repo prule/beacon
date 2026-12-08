@@ -6,10 +6,11 @@ A native macOS dashboard that shows the health and version of configured service
 
 ```bash
 ./run setup      # once per clone: registers .githooks (pre-commit formats, pre-push verifies)
+./run dev        # build a debug build/Beacon.app and launch it
+./run build      # release build/Beacon.app
+./run test       # format, lint, swift test (Swift Testing; no network, HTTP is stubbed)
 ./run verify     # lint, build build/Beacon.app, test (the done-check)
-./run test       # swift test (Swift Testing; no network, HTTP is stubbed)
 ./run format     # swift format in place
-./run app --run  # build build/Beacon.app and launch it
 ./run mocks      # local mock services on 127.0.0.1:8099 (see docs/local-testing.md)
 ./run coverage   # coverage/lcov.info
 ```
