@@ -73,6 +73,8 @@ states each scenario exercises, and how to add a mock service of your own.
   a popover listing what needs attention.
 - **Notifications** — one notification when a service transitions into DOWN.
 - **Import / export** — the whole configuration as JSON or YAML, replacing or merging.
+- **About and Send Feedback** — in the Beacon menu and as ⓘ and speech-bubble buttons in the
+  popover. Feedback goes to a Google Form with the app version; the email field is optional.
 
 Keyboard: `⌘R` refresh all, `⌘N` add application, `⇧⌘I` import/export.
 
