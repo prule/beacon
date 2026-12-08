@@ -50,6 +50,7 @@ Where does it run?
 | Native shells | PWA first; Capacitor or Tauri only on demand | [packaging.md](packaging.md) |
 | Desktop, cross-platform | Electron: electron-vite + electron-builder, sandboxed renderer, typed IPC | [electron.md](electron.md) |
 | Desktop, macOS only | SwiftUI + AppKit via SwiftPM, Swift 6, no Xcode project | [macos-native.md](macos-native.md) |
+| About item | Version, build number, commit, repo and website links, all from the build | [about.md](about.md) |
 
 ## Testing
 
