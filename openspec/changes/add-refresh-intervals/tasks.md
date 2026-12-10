@@ -25,6 +25,8 @@
 - [x] 4.1 `ImportExportSheet.swift`: REFRESH section (D4).
 - [x] 4.2 `AddApplicationSheet.swift`: Refresh picker with the inherited label (D4).
 - [x] 4.3 `DetailSheet.swift`: interval and source after the last-checked time (D4).
+- [x] 4.4 `GridContent.swift`: `every N min` in the card's footnote; `TableContent.swift`: an EVERY
+  column with the source as its tooltip (D4).
 
 ## 5. Docs
 

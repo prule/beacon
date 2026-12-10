@@ -70,8 +70,17 @@ The choices SHALL be 1, 5, 10, 15, 30 and 60 minutes, plus any other value alrea
 - **WHEN** the developer edits a service in team `Payments`, which overrides with 10 minutes
 - **THEN** the Refresh picker's `Inherit` choice reads `Inherit (10 min · team Payments)`
 
-### Requirement: The detail view shows the interval and its source
-The detail sheet SHALL show the interval a service is checked at and where it comes from.
+### Requirement: Each entry shows its interval, and the detail view its source
+Each grid card and table row SHALL show the interval its service is checked at. The detail sheet, and
+the table row's tooltip, SHALL also show where it comes from.
+
+#### Scenario: Grid card shows the interval
+- **WHEN** a service checked 3 minutes ago resolves to 15 minutes
+- **THEN** its card reads `Checked 3m ago · every 15 min`
+
+#### Scenario: Table row shows the interval
+- **WHEN** a service resolves to 5 minutes from team `Payments`
+- **THEN** its row's EVERY column reads `5m`, with the tooltip `Checked every 5 min · team Payments`
 
 #### Scenario: Detail shows the source
 - **WHEN** a service inherits 30 minutes from environment `Production`

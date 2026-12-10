@@ -55,7 +55,7 @@ the clock, since it records a new `checkedAt`.
 Choices are `1, 5, 10, 15, 30, 60` minutes; a stored value outside them (hand-edited) is shown as an
 extra choice so it isn't lost. Settings: a REFRESH section with `Check every` (global) and one row
 per environment, team and group name in use, each `Inherit` or a choice; setting `Inherit` removes
-the key. Add/Edit application: `Refresh` with `Inherit (N min · from X)` or a choice. Detail sheet:
+the key. Add/Edit application: `Refresh` with `Inherit (N min · from X)` or a choice. Grid card: `Checked … · every N min`. Table: an EVERY column (`15m`, source in the tooltip). Detail sheet:
 `Last checked … · every N min (from X)`.
 
 ### D5. YAML keys
