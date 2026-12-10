@@ -1,7 +1,7 @@
 # refresh-intervals Specification
 
 ## Purpose
-TBD - created by archiving change add-refresh-intervals. Update Purpose after archive.
+How often Beacon checks each service on its own, how that interval resolves from a hierarchy (service, group, team, environment, global), and how it is set, shown, stored and exported.
 
 ## Requirements
 
