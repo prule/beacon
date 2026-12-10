@@ -2,7 +2,8 @@
 
 A configurable macOS service dashboard. Each application on the board is paired with an
 **implementation** that knows how to read a version string and a health state out of that
-service's responses. Checks are manual — Beacon never polls on its own.
+service's responses. Beacon checks each service on its own, every 15 minutes by default, and
+Refresh all checks every service at once.
 
 Built as a native SwiftUI app with no external dependencies, from the design bundle in
 `configurable-macos-service-dashboard/`.
@@ -142,4 +143,7 @@ Sources/Beacon/
 - Notifications and a stable app identity need the bundle, so use `scripts/build-app.sh`
   rather than `swift run` when testing them. The build script ad-hoc signs the bundle.
 - The bundle allows plain HTTP, since internal health endpoints frequently are not HTTPS.
-- The app deliberately has no timer: refreshing is a button, per the brief.
+- Refresh intervals resolve from a hierarchy; the most specific wins: the service's own interval
+  (Add/Edit application → Refresh), then its group's, team's and environment's override, then the
+  global interval (Import/export config → REFRESH; default 15 minutes). Beacon looks for due services
+  every 30 seconds while it runs.

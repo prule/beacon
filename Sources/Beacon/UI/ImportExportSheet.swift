@@ -71,6 +71,8 @@ struct ImportExportSheet: View {
                     .foregroundStyle(Theme.faint)
                 }
 
+                refreshSettings
+
                 VStack(alignment: .leading, spacing: 9) {
                     SectionLabel(text: "NOTIFICATIONS")
                     Toggle(
@@ -110,6 +112,55 @@ struct ImportExportSheet: View {
             }
             .padding(.horizontal, 22)
             .padding(.vertical, 12)
+        }
+    }
+
+    // MARK: - Refresh
+
+    /// The global interval, then an override for each environment, team and group in use.
+    private var refreshSettings: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            SectionLabel(text: "REFRESH")
+            IntervalPicker(
+                label: "Check every service every",
+                minutes: Binding(
+                    get: { store.settings.refresh.minutes },
+                    set: { if let minutes = $0 { store.settings.refresh.minutes = minutes } })
+            )
+            ForEach([GroupBy.environment, .team, .group], id: \.self) { kind in
+                ForEach(names(for: kind), id: \.self) { name in
+                    IntervalPicker(
+                        label: "\(kindLabel(kind)) · \(name)",
+                        inheritLabel: "Inherit",
+                        minutes: Binding(
+                            get: { store.settings.refresh.override(for: kind, named: name) },
+                            set: { store.settings.refresh.setOverride($0, for: kind, named: name) })
+                    )
+                }
+            }
+            Text("A service's own interval wins, then its group's, team's and environment's, then this one.")
+                .font(Theme.ui(11))
+                .foregroundStyle(Theme.faint)
+        }
+    }
+
+    /// The environment, team or group names the applications use, sorted; empty names are no grouping.
+    private func names(for kind: GroupBy) -> [String] {
+        let names = store.applications.map { app -> String in
+            switch kind {
+            case .environment: return app.environment
+            case .team: return app.team
+            case .group: return app.group
+            }
+        }
+        return Set(names).filter { !$0.isEmpty }.sorted()
+    }
+
+    private func kindLabel(_ kind: GroupBy) -> String {
+        switch kind {
+        case .environment: return "Environment"
+        case .team: return "Team"
+        case .group: return "Group"
         }
     }
 

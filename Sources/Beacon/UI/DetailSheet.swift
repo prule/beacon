@@ -86,8 +86,10 @@ struct DetailSheet: View {
 
     private var footNote: String {
         if let error = result?.error, !error.isEmpty { return error }
-        guard let result else { return "Not checked yet · manual refresh only" }
-        return "Last checked \(Relative.ago(result.checkedAt)) · manual refresh only"
+        let interval = store.settings.refresh.interval(for: app)
+        let every = "every \(interval.minutes) min · \(interval.source.label)"
+        guard let result else { return "Not checked yet · \(every)" }
+        return "Last checked \(Relative.ago(result.checkedAt)) · \(every)"
     }
 
     // MARK: - Sections

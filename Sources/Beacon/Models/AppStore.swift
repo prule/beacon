@@ -32,6 +32,7 @@ final class AppStore: ObservableObject {
     private let store = ConfigStore()
     private let notifier = Notifier()
     private var saveWorkItem: DispatchWorkItem?
+    private var autoRefresh: Task<Void, Never>?
 
     /// Kept so per-app history stays bounded on disk.
     private let historyLimit = 200
@@ -43,6 +44,7 @@ final class AppStore: ObservableObject {
         }
         history = store.loadHistory()
         results = store.loadResults()
+        startAutoRefresh()
     }
 
     // MARK: - Implementations
@@ -113,7 +115,31 @@ final class AppStore: ObservableObject {
 
     func history(for app: ServiceApp) -> [HistoryPoint] { history[app.id] ?? [] }
 
-    // MARK: - Checking (manual only)
+    // MARK: - Checking
+
+    /// Checks due services every `RefreshSchedule.tick` for as long as the store lives.
+    func startAutoRefresh() {
+        autoRefresh?.cancel()
+        autoRefresh = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: RefreshSchedule.tick)
+                await self?.checkDue()
+            }
+        }
+    }
+
+    /// Checks every service due at `now`, together, unless Refresh all is already running.
+    func checkDue(now: Date = Date()) async {
+        guard !isRefreshing else { return }
+        let due = RefreshSchedule.due(
+            apps: applications, results: results, inFlight: inFlight, refresh: settings.refresh, now: now)
+        guard !due.isEmpty else { return }
+        await withTaskGroup(of: Void.self) { group in
+            for app in due {
+                group.addTask { await self.check(app) }
+            }
+        }
+    }
 
     func refreshAll() {
         guard !isRefreshing else { return }
