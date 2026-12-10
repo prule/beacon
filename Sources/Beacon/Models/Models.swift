@@ -242,6 +242,8 @@ struct ServiceApp: Codable, Hashable, Identifiable {
     var versionJSONPath: String = ""
     var healthJSONPath: String = ""
     var upValues: String = ""
+    /// The service's own refresh interval in minutes; nil inherits from its group, team, environment or the global setting.
+    var refreshMinutes: Int?
 
     /// `checkout.prod.internal` from `https://checkout.prod.internal`.
     var host: String {
@@ -310,6 +312,120 @@ struct Settings: Codable, Hashable {
     var notifyOnDown: Bool = true
     /// Seconds before a probe is abandoned.
     var timeoutSeconds: Double = 5
+    var refresh = RefreshSettings()
+
+    init() {}
+
+    /// Every key is optional, so a config written before a setting existed still loads with its default.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = Settings()
+        layout = try container.decodeIfPresent(LayoutMode.self, forKey: .layout) ?? defaults.layout
+        groupBy = try container.decodeIfPresent(GroupBy.self, forKey: .groupBy) ?? defaults.groupBy
+        notifyOnDown = try container.decodeIfPresent(Bool.self, forKey: .notifyOnDown) ?? defaults.notifyOnDown
+        timeoutSeconds = try container.decodeIfPresent(Double.self, forKey: .timeoutSeconds) ?? defaults.timeoutSeconds
+        refresh = try container.decodeIfPresent(RefreshSettings.self, forKey: .refresh) ?? defaults.refresh
+    }
+}
+
+// MARK: - Refresh intervals
+
+/// Where a service's refresh interval comes from, most specific first.
+enum RefreshSource: Hashable {
+    case service
+    case group(String)
+    case team(String)
+    case environment(String)
+    case global
+
+    /// `team Payments`, `global setting`.
+    var label: String {
+        switch self {
+        case .service: return "this service"
+        case .group(let name): return "group \(name)"
+        case .team(let name): return "team \(name)"
+        case .environment(let name): return "environment \(name)"
+        case .global: return "global setting"
+        }
+    }
+}
+
+/// How often Beacon checks services on its own: a global interval and overrides per environment, team and group.
+struct RefreshSettings: Codable, Hashable {
+    static let defaultMinutes = 15
+    /// What the pickers offer, in minutes; a stored value outside these is offered too.
+    static let choices = [1, 5, 10, 15, 30, 60]
+
+    var minutes: Int = RefreshSettings.defaultMinutes
+    var environments: [String: Int] = [:]
+    var teams: [String: Int] = [:]
+    var groups: [String: Int] = [:]
+
+    init(
+        minutes: Int = RefreshSettings.defaultMinutes, environments: [String: Int] = [:],
+        teams: [String: Int] = [:], groups: [String: Int] = [:]
+    ) {
+        self.minutes = minutes
+        self.environments = environments
+        self.teams = teams
+        self.groups = groups
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        minutes = try container.decodeIfPresent(Int.self, forKey: .minutes) ?? RefreshSettings.defaultMinutes
+        environments = try container.decodeIfPresent([String: Int].self, forKey: .environments) ?? [:]
+        teams = try container.decodeIfPresent([String: Int].self, forKey: .teams) ?? [:]
+        groups = try container.decodeIfPresent([String: Int].self, forKey: .groups) ?? [:]
+    }
+
+    /// The service's interval and its source: its own, then its group's, team's and environment's override,
+    /// then the global interval. An empty team or group is no grouping. Never below 1 minute.
+    func interval(for app: ServiceApp) -> (minutes: Int, source: RefreshSource) {
+        let (minutes, source) = resolved(for: app)
+        return (max(1, minutes), source)
+    }
+
+    /// The interval the service would inherit if it set none of its own.
+    func inherited(by app: ServiceApp) -> (minutes: Int, source: RefreshSource) {
+        var inheriting = app
+        inheriting.refreshMinutes = nil
+        return interval(for: inheriting)
+    }
+
+    private func resolved(for app: ServiceApp) -> (Int, RefreshSource) {
+        if let own = app.refreshMinutes { return (own, .service) }
+        if !app.group.isEmpty, let value = groups[app.group] { return (value, .group(app.group)) }
+        if !app.team.isEmpty, let value = teams[app.team] { return (value, .team(app.team)) }
+        if !app.environment.isEmpty, let value = environments[app.environment] {
+            return (value, .environment(app.environment))
+        }
+        return (minutes, .global)
+    }
+
+    /// The override for the environment, team or group named `name`; nil when it inherits.
+    func override(for kind: GroupBy, named name: String) -> Int? {
+        switch kind {
+        case .environment: return environments[name]
+        case .team: return teams[name]
+        case .group: return groups[name]
+        }
+    }
+
+    /// Sets the override for `name`; nil removes it, so it inherits again.
+    mutating func setOverride(_ minutes: Int?, for kind: GroupBy, named name: String) {
+        switch kind {
+        case .environment: environments[name] = minutes
+        case .team: teams[name] = minutes
+        case .group: groups[name] = minutes
+        }
+    }
+
+    /// The picker choices, with `current` added when it isn't one of them.
+    static func choices(including current: Int?) -> [Int] {
+        guard let current, !choices.contains(current) else { return choices }
+        return (choices + [current]).sorted()
+    }
 }
 
 // MARK: - Persisted document

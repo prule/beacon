@@ -11,8 +11,10 @@ context: |
   Product: Beacon — a native macOS dashboard that shows the health state
   (UP / DEGRADED / DOWN / UNKNOWN) and version string of configured services.
   Each application is paired with an implementation (adapter) that knows how
-  to read those values from the service's responses. Checks are manual only;
-  Beacon never polls.
+  to read those values from the service's responses. Beacon checks each
+  service on its own at a refresh interval (default 15 minutes) resolved from
+  a hierarchy: service, then group, team, environment, then global. Refresh
+  all checks every service at once.
 
   Core capabilities:
   - Dashboard in a main window and a menu-bar (status item) popover; layout
@@ -29,10 +31,12 @@ context: |
 
   Domain model:
   - ServiceApp { name, baseURL, environment, team, group, implementationID,
-    versionPath, healthPath, per-app versionJSONPath / healthJSONPath / upValues }
+    versionPath, healthPath, per-app versionJSONPath / healthJSONPath / upValues,
+    refreshMinutes? }
   - Implementation { id, name, engine: actuator | plainText | json, mapping,
     mappingIsPerApplication, isBuiltIn }
   - CheckResult { state, version, components, latency, raw exchanges }
+  - RefreshSettings { minutes, environments, teams, groups } — in settings.refresh.
   - BeaconConfig { settings, applications, custom implementations } — the
     persisted and exported document.
   Adding an adapter = a new AdapterEngine case plus a branch in Prober's

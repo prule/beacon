@@ -99,14 +99,16 @@ enum YAML {
             }
             for key in dict.keys.sorted() {
                 let child = dict[key]!
+                // Group, team and environment names are keys too, so quote them like values when needed.
+                let shown = scalar(key)
                 if isScalar(child) {
-                    lines.append("\(pad)\(key): \(scalar(child))")
+                    lines.append("\(pad)\(shown): \(scalar(child))")
                 } else if let array = child as? [Any], array.isEmpty {
-                    lines.append("\(pad)\(key): []")
+                    lines.append("\(pad)\(shown): []")
                 } else if let map = child as? [String: Any], map.isEmpty {
-                    lines.append("\(pad)\(key): {}")
+                    lines.append("\(pad)\(shown): {}")
                 } else {
-                    lines.append("\(pad)\(key):")
+                    lines.append("\(pad)\(shown):")
                     emit(child, indent: indent + 1, into: &lines)
                 }
             }

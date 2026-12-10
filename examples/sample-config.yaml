@@ -9,6 +9,14 @@ settings:
   groupBy: environment    # environment | team | group
   notifyOnDown: true
   timeoutSeconds: 5
+  # Beacon checks each service on its own. The most specific interval wins: the service's own
+  # refreshMinutes, then its group's, team's and environment's override, then minutes (default 15).
+  refresh:
+    minutes: 15
+    environments:
+      Production: 5
+    teams: {}
+    groups: {}
 
 # Custom implementations map a response shape Beacon does not know about.
 implementations:

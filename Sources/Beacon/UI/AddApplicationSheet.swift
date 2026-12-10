@@ -152,8 +152,15 @@ struct AddApplicationSheet: View {
                 FormField(label: "Base URL", placeholder: "https://checkout.prod.internal", mono: true, text: $app.baseURL)
                 FormField(label: "Team", hint: "optional", placeholder: "Payments", text: $app.team)
                 FormField(label: "Group", hint: "optional", placeholder: "Tier 1", text: $app.group)
+                IntervalPicker(label: "Refresh", inheritLabel: inheritLabel, minutes: $app.refreshMinutes)
             }
         }
+    }
+
+    /// `Inherit (10 min · team Payments)`: what this service gets without an interval of its own.
+    private var inheritLabel: String {
+        let inherited = store.settings.refresh.inherited(by: app)
+        return "Inherit (\(inherited.minutes) min · \(inherited.source.label))"
     }
 
     private var endpointFields: some View {

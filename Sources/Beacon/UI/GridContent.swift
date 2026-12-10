@@ -134,7 +134,8 @@ struct ServiceCard: View {
 
     private func footNote(_ result: CheckResult?) -> String {
         if let error = result?.error, !error.isEmpty { return error }
-        guard let result else { return "Not checked yet" }
-        return "Checked \(Relative.ago(result.checkedAt))"
+        let every = "every \(store.settings.refresh.interval(for: app).minutes) min"
+        guard let result else { return "Not checked yet · \(every)" }
+        return "Checked \(Relative.ago(result.checkedAt)) · \(every)"
     }
 }

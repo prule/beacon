@@ -8,15 +8,15 @@ struct TableContent: View {
 
     @State private var width: CGFloat = 900
 
-    /// Column widths from the design: 1.5fr, 108px, 1.1fr, 1.4fr, 1.6fr, 96px with a 14px gap.
+    /// Column widths from the design: 1.5fr, 108px, 1.1fr, 1.4fr, 1.6fr, 96px with a 14px gap, plus a 56px refresh interval.
     private var columns: [CGFloat] {
-        let gaps: CGFloat = 14 * 5
-        let fixed: CGFloat = 108 + 96
+        let gaps: CGFloat = 14 * 6
+        let fixed: CGFloat = 108 + 96 + 56
         let available = max(320, width - 48 - gaps - fixed)
         let weights: [CGFloat] = [1.5, 1.1, 1.4, 1.6]
         let total = weights.reduce(0, +)
         let flexible = weights.map { available * $0 / total }
-        return [flexible[0], 108, flexible[1], flexible[2], flexible[3], 96]
+        return [flexible[0], 108, flexible[1], flexible[2], flexible[3], 96, 56]
     }
 
     var body: some View {
@@ -62,6 +62,8 @@ struct TableContent: View {
             cell("BASE URL", 4)
             SectionLabel(text: "CHECKED")
                 .frame(width: columns[5], alignment: .trailing)
+            SectionLabel(text: "EVERY")
+                .frame(width: columns[6], alignment: .trailing)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 8)
@@ -83,6 +85,7 @@ struct TableRow: View {
 
     var body: some View {
         let result = store.result(for: app)
+        let interval = store.settings.refresh.interval(for: app)
         let state = result?.state ?? .unknown
         let isDown = state == .down
 
@@ -134,6 +137,13 @@ struct TableRow: View {
                 .monospacedDigit()
                 .foregroundStyle(Theme.faint)
                 .frame(width: columns[5], alignment: .trailing)
+
+            Text("\(interval.minutes)m")
+                .font(Theme.mono(11))
+                .monospacedDigit()
+                .foregroundStyle(Theme.faint)
+                .frame(width: columns[6], alignment: .trailing)
+                .help("Checked every \(interval.minutes) min · \(interval.source.label)")
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 9)

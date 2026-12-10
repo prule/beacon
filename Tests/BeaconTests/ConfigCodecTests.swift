@@ -38,6 +38,43 @@ struct ConfigCodecTests {
         #expect(try ConfigCodec.import(text) == original)
     }
 
+    @Test("Refresh intervals round-trip, whatever the names hold", arguments: ConfigCodec.Format.allCases)
+    func refreshRoundTrip(_ format: ConfigCodec.Format) throws {
+        var original = sample
+        original.settings.refresh = RefreshSettings(
+            minutes: 10, environments: ["Production": 5], teams: ["Payments": 30],
+            groups: ["Ops: EU": 1, "yes": 60, "2026": 15])
+        original.applications[0].refreshMinutes = 2
+        let text = try ConfigCodec.export(original, as: format)
+        #expect(try ConfigCodec.import(text) == original)
+    }
+
+    @Test("A config without refresh settings loads with the defaults")
+    func loadsWithoutRefresh() throws {
+        let text = """
+            {"version": 1,
+             "settings": {"layout": "grid", "groupBy": "environment", "notifyOnDown": true, "timeoutSeconds": 5},
+             "applications": [{"id": "6F9619FF-8B86-D011-B42D-00C04FC964FF", "name": "Checkout",
+               "baseURL": "https://checkout.prod", "environment": "Production", "team": "", "group": "",
+               "implementationID": "builtin.actuator", "versionPath": "/actuator/info", "healthPath": "/actuator/health",
+               "versionJSONPath": "", "healthJSONPath": "", "upValues": ""}],
+             "implementations": []}
+            """
+        let config = try ConfigCodec.import(text)
+        #expect(config.settings.refresh == RefreshSettings())
+        #expect(config.settings.refresh.minutes == 15)
+        #expect(config.applications[0].refreshMinutes == nil)
+    }
+
+    @Test("A settings block missing older keys still loads them with their defaults")
+    func loadsPartialSettings() throws {
+        let config = try ConfigCodec.import(
+            #"{"version": 1, "settings": {"refresh": {"minutes": 5}}, "applications": [], "implementations": []}"#)
+        #expect(config.settings.layout == .grid)
+        #expect(config.settings.timeoutSeconds == 5)
+        #expect(config.settings.refresh == RefreshSettings(minutes: 5))
+    }
+
     @Test(
         "Imports the shipped example configs",
         arguments: [
