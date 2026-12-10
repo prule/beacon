@@ -35,4 +35,4 @@
 
 ## 6. Verify
 
-- [ ] 6.1 On a Mac: `./run verify` passes (the VM has no Swift toolchain).
+- [x] 6.1 On a Mac: `./run verify` passes (the VM has no Swift toolchain).
