@@ -27,7 +27,7 @@ Only the Command Line Tools are required; there is no Xcode project.
 ./run verify     # swift-format lint, build, tests
 ```
 
-There is no GitHub Actions CI ([ADR 0002](docs/adr/0002-local-verification-instead-of-ci.md)).
+CI runs `./run verify` on every pull request ([ADR 0003](docs/adr/0003-verify-pull-requests-on-macos.md)).
 The pre-commit hook formats staged Swift files, and the pre-push hook runs `./run verify`.
 Run `./run` with no arguments to see every task.
 
