@@ -22,11 +22,11 @@ To add them by hand instead, the server's startup banner prints exactly what eac
 in **Add application** — implementation, version and health paths, and the JSONPaths and UP
 values where the implementation asks for them. Pass `--quiet` for just the base URLs.
 
-| Application | Implementation | Version shown |
-| --- | --- | --- |
-| Checkout API | Spring Boot Actuator | `3.7.1` |
-| Web Storefront | Plain text | `4.12.0` |
-| Search Indexer | JSON + JSONPath | `2.4.9` |
+| Application     | Implementation           | Version shown    |
+| --------------- | ------------------------ | ---------------- |
+| Checkout API    | Spring Boot Actuator     | `3.7.1`          |
+| Web Storefront  | Plain text               | `4.12.0`         |
+| Search Indexer  | JSON + JSONPath          | `2.4.9`          |
 | Payments Ledger | Custom (`custom.ledger`) | `ledger-v2.18.3` |
 
 Two are in Production and two in Staging, so the grouping controls have something to do.
@@ -90,9 +90,11 @@ a previous run was interrupted. `--all up` fixes it.
 ## Adding another mock service
 
 1. Create `mocks/<service>/` and put the payload files at the paths your endpoints use.
-2. Add an application to `examples/local-mock-config.yaml` with
+
+1. Add an application to `examples/local-mock-config.yaml` with
    `baseURL: "http://127.0.0.1:8099/<service>"`.
-3. Describe it in `scripts/mock-services.conf` so the startup banner can tell people how to
+
+1. Describe it in `scripts/mock-services.conf` so the startup banner can tell people how to
    configure it — one `|`-separated line:
 
    ```
@@ -101,7 +103,8 @@ a previous run was interrupted. `--all up` fixes it.
 
    Leave the last three fields empty for implementations that need no JSONPath (Actuator, plain
    text); the banner then simply omits those lines.
-4. Refresh. `mock-toggle.sh` picks the new service up automatically — it discovers services by
+
+1. Refresh. `mock-toggle.sh` picks the new service up automatically — it discovers services by
    listing the directories under `mocks/`.
 
 The service folder name is just the first path segment of the base URL, so each mock is
