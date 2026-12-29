@@ -60,9 +60,7 @@ Unsigned for distribution: the bundle is ad-hoc signed, which is enough on the d
 
 ## Deviations from the rules
 
-Pull requests run `./run verify` on a GitHub macOS runner, because this repo is public and standard runners are free there. The vendored `swift.md` forbids it until the next `docs/rules/` pull; remove this note then.
-
-A native SwiftUI app with no e2e suite is the default for a macOS-only tool (`swift.md`); `docs/adr/0001-native-swiftui-app.md` records how Beacon got there, before the rules said so.
+None. A native SwiftUI app with no e2e suite is the default for a macOS-only tool (`swift.md`); `docs/adr/0001-native-swiftui-app.md` records how Beacon got there, before the rules said so.
 
 ## Not yet aligned with the rules
 
