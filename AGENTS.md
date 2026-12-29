@@ -8,6 +8,7 @@ A native macOS dashboard that shows the health and version of configured service
 ./run setup      # once per clone: registers .githooks (pre-commit formats, pre-push verifies)
 ./run dev        # build a debug build/Beacon.app and launch it
 ./run build      # release build/Beacon.app
+./run install-macos  # pull, build, then install into ~/Applications
 ./run test       # format, lint, swift test (Swift Testing; no network, HTTP is stubbed)
 ./run verify     # lint, build build/Beacon.app, test with the coverage gate (the done-check)
 ./run format     # swift format and mdformat in place
