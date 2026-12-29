@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Beacon has no GitHub Actions CI, so this is the enforcement point:
-# nothing reaches the remote without passing lint, build and tests.
+# The same check CI runs on pull requests, before the push.
 # Enable with: ./run setup
 set -euo pipefail
 exec "$(git rev-parse --show-toplevel)/run" verify

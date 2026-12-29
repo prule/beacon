@@ -48,9 +48,9 @@ Beacon follows `swift.md` as written: SwiftPM only (never an `.xcodeproj` or `xc
 - Format and lint: swift-format (`.swift-format`), run by `./run lint` and the pre-commit hook
 - Types: the Swift compiler
 - Tests and coverage: Swift Testing; `./run coverage` writes lcov
-- Enforcement: the pre-push hook runs `./run verify`, which builds the bundle and runs the tests. There is no CI build, because every check needs macOS. The only workflow is release-please, which runs on Linux (`swift.md`; first decided in `docs/adr/0002-local-verification-instead-of-ci.md`)
+- Enforcement: the pre-push hook runs `./run verify`, which builds the bundle and runs the tests. CI runs the same check on every pull request, on a macOS runner (`docs/adr/0003-verify-pull-requests-on-macos.md`)
 - Static analysis: skipped, because the SonarQube server has no Swift analyser
-- Dependencies: Renovate. Nothing checks its pull requests, so check one out and run `./run verify` before you merge it.
+- Dependencies: Renovate. Minor and patch updates merge themselves once CI passes; review majors.
 
 ## Releasing
 
@@ -60,7 +60,9 @@ Unsigned for distribution: the bundle is ad-hoc signed, which is enough on the d
 
 ## Deviations from the rules
 
-None. A native SwiftUI app with no CI and no e2e suite is the default for a macOS-only tool (`swift.md`). `docs/adr/0001-native-swiftui-app.md` and `docs/adr/0002-local-verification-instead-of-ci.md` record how Beacon got there, before the rules said so.
+Pull requests run `./run verify` on a GitHub macOS runner, because this repo is public and standard runners are free there. The vendored `swift.md` forbids it until the next `docs/rules/` pull; remove this note then.
+
+A native SwiftUI app with no e2e suite is the default for a macOS-only tool (`swift.md`); `docs/adr/0001-native-swiftui-app.md` records how Beacon got there, before the rules said so.
 
 ## Not yet aligned with the rules
 

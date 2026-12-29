@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Project tasks: ./run <task>. Everything runs locally: there is no CI build, because
-# every check needs macOS (CLAUDE.md "Quality gates").
+# Project tasks: ./run <task>. The checks need macOS; CI runs
+# verify on pull requests (AGENTS.md "Quality gates").
 #
 #   setup      register the git hooks for this clone
 #   dev        build a debug build/Beacon.app and launch it
