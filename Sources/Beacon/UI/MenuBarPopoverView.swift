@@ -100,7 +100,7 @@ struct MenuBarPopoverView: View {
                     .font(Theme.ui(12, .semibold))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                Text(result?.error?.isEmpty == false ? result!.error! : app.host)
+                Text(result?.error.flatMap { $0.isEmpty ? nil : $0 } ?? app.host)
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
