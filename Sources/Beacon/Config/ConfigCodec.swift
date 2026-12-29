@@ -97,8 +97,7 @@ enum YAML {
                 lines.append(pad + "{}")
                 return
             }
-            for key in dict.keys.sorted() {
-                let child = dict[key]!
+            for (key, child) in dict.sorted(by: { $0.key < $1.key }) {
                 // Group, team and environment names are keys too, so quote them like values when needed.
                 let shown = scalar(key)
                 if isScalar(child) {
@@ -156,10 +155,9 @@ enum YAML {
     }
 
     private static func needsQuoting(_ string: String) -> Bool {
-        if string.isEmpty { return true }
+        guard let first = string.first else { return true }
         if ["true", "false", "null", "yes", "no", "on", "off", "~"].contains(string.lowercased()) { return true }
         if Double(string) != nil { return true }
-        let first = string.first!
         if "-?:,[]{}#&*!|>'\"%@`".contains(first) { return true }
         if string.contains(": ") || string.contains(" #") { return true }
         if string.hasSuffix(":") || string.contains("\n") || string.contains("\"") { return true }

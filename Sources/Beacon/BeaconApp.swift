@@ -101,6 +101,8 @@ enum WindowID {
 /// The standard About panel, with a link to the source in the credits.
 @MainActor
 enum AboutPanel {
+    // A constant, valid URL.
+    // swift-format-ignore: NeverForceUnwrap
     static let repoURL = URL(string: "https://github.com/prule/beacon")!
 
     static func show() {
