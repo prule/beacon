@@ -12,6 +12,7 @@ Built as a native SwiftUI app with no external dependencies, from the design bun
 
 ```bash
 ./run build                     # release build → build/Beacon.app
+./run install-macos             # pull, build, then install into ~/Applications (quit Beacon first)
 ./run dev                       # faster debug build/Beacon.app, then launch
 swift build && swift run        # runs without a bundle (no menu-bar item, no notifications)
 ```
