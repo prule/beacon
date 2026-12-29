@@ -10,10 +10,10 @@ A native macOS dashboard that shows the health and version of configured service
 ./run build      # release build/Beacon.app
 ./run install-macos  # pull, build, then install into ~/Applications
 ./run test       # format, lint, swift test (Swift Testing; no network, HTTP is stubbed)
-./run verify     # lint, build build/Beacon.app, test (the done-check)
-./run format     # swift format in place
+./run verify     # lint, build build/Beacon.app, test with the coverage gate (the done-check)
+./run format     # swift format and mdformat in place
 ./run mocks      # local mock services on 127.0.0.1:8099 (see docs/local-testing.md)
-./run coverage   # coverage/lcov.info
+./run coverage   # tests, then the coverage gate; writes coverage/lcov.info
 ```
 
 Done means `./run verify` passes. Agents never format code by hand: the pre-commit hook does it.
@@ -46,12 +46,12 @@ Beacon follows `swift.md` as written: SwiftPM only (never an `.xcodeproj` or `xc
 
 ## Quality gates
 
-- Format and lint: swift-format (`.swift-format`), run by `./run lint` and the pre-commit hook
-- Types: the Swift compiler
-- Tests and coverage: Swift Testing; `./run coverage` writes lcov
-- Enforcement: the pre-push hook runs `./run verify`, which builds the bundle and runs the tests. There is no CI build, because every check needs macOS. The only workflow is release-please, which runs on Linux (`swift.md`; first decided in `docs/adr/0002-local-verification-instead-of-ci.md`)
+- `./run lint`: swift-format (`.swift-format`; the pre-commit hook formats with it), shellcheck, mdformat, and jscpd for duplicated code. Needs `uv` and `pnpm`; versions are pinned in `run`
+- Types: the Swift compiler, with warnings as errors
+- Tests and coverage: Swift Testing. `./run verify` fails when under 80% of the lines changed since `origin/main` are covered, leaving out the SwiftUI views and `BeaconApp.swift`
+- Enforcement: the pre-push hook runs `./run verify`, which builds the bundle and runs the tests. CI runs the same check on every pull request, on a macOS runner (`docs/adr/0003-verify-pull-requests-on-macos.md`)
 - Static analysis: skipped, because the SonarQube server has no Swift analyser
-- Dependencies: Renovate. Nothing checks its pull requests, so check one out and run `./run verify` before you merge it.
+- Dependencies: Renovate. Minor and patch updates merge themselves once CI passes; review majors.
 
 ## Releasing
 
@@ -61,11 +61,12 @@ Unsigned for distribution: the bundle is ad-hoc signed, which is enough on the d
 
 ## Deviations from the rules
 
-None. A native SwiftUI app with no CI and no e2e suite is the default for a macOS-only tool (`swift.md`). `docs/adr/0001-native-swiftui-app.md` and `docs/adr/0002-local-verification-instead-of-ci.md` record how Beacon got there, before the rules said so.
+Pull requests run `./run verify` on a GitHub macOS runner, because this repo is public and standard runners are free there. The vendored `swift.md` forbids it until the next `docs/rules/` pull; remove this note then.
+
+A native SwiftUI app with no e2e suite is the default for a macOS-only tool (`swift.md`); `docs/adr/0001-native-swiftui-app.md` records how Beacon got there, before the rules said so.
 
 ## Not yet aligned with the rules
 
 These predate the switch to the engineering rules. They are gaps to close, not choices; do not copy them.
 
-- No Markdown formatter.
 - No `.editorconfig`.

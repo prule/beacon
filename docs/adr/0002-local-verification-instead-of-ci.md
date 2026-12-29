@@ -1,7 +1,7 @@
 # 0002. Local verification instead of GitHub Actions CI
 
 Date: 2026-12-08
-Status: Accepted
+Status: Superseded by [0003](0003-verify-pull-requests-on-macos.md)
 
 ## Context
 

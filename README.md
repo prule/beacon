@@ -17,7 +17,7 @@ Built as a native SwiftUI app with no external dependencies, from the design bun
 swift build && swift run        # runs without a bundle (no menu-bar item, no notifications)
 ```
 
-Only the Command Line Tools are required; there is no Xcode project.
+Only the Command Line Tools are required to build; there is no Xcode project. The checks also need `uv` and `pnpm`.
 
 ## Development
 
@@ -25,10 +25,10 @@ Only the Command Line Tools are required; there is no Xcode project.
 ./run setup      # once per clone: enables the git hooks
 ./run dev        # build a debug Beacon.app and launch it
 ./run test       # format, lint, tests
-./run verify     # swift-format lint, build, tests
+./run verify     # lint, build, tests with the coverage gate
 ```
 
-There is no GitHub Actions CI ([ADR 0002](docs/adr/0002-local-verification-instead-of-ci.md)).
+CI runs `./run verify` on every pull request ([ADR 0003](docs/adr/0003-verify-pull-requests-on-macos.md)).
 The pre-commit hook formats staged Swift files, and the pre-push hook runs `./run verify`.
 Run `./run` with no arguments to see every task.
 
@@ -84,12 +84,12 @@ Keyboard: `⌘R` refresh all, `⌘N` add application, `⇧⌘I` import/export.
 
 ## Implementations
 
-| Implementation | Health | Version |
-| --- | --- | --- |
+| Implementation           | Health                                                                                                                                                                        | Version                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | **Spring Boot Actuator** | `$.status` from `/actuator/health`, including the `components` roll-up. `OUT_OF_SERVICE` renders as DEGRADED. A 503 body is still parsed, which is how Actuator reports DOWN. | `$.build.version`, falling back to `$.git.tags[0]` and `$.version` |
-| **Plain text** | any 2xx is UP | the response body, trimmed |
-| **JSON + JSONPath** | a JSONPath you supply per application, matched against your UP value list | a JSONPath you supply per application |
-| **Custom** | defined in-app: name, default paths, JSONPaths, and the UP / DEGRADED / DOWN value lists | same |
+| **Plain text**           | any 2xx is UP                                                                                                                                                                 | the response body, trimmed                                         |
+| **JSON + JSONPath**      | a JSONPath you supply per application, matched against your UP value list                                                                                                     | a JSONPath you supply per application                              |
+| **Custom**               | defined in-app: name, default paths, JSONPaths, and the UP / DEGRADED / DOWN value lists                                                                                      | same                                                               |
 
 Values that match none of the configured lists fall back to a well-known vocabulary
 (`up/ok/healthy/green`, `degraded/warn/amber/partial`, `down/red/halted`).
@@ -99,8 +99,8 @@ Values that match none of the configured lists fall back to a well-known vocabul
 Adapters are data, not classes. To add a new engine:
 
 1. Add a case to `AdapterEngine` in `Sources/Beacon/Models/Models.swift`.
-2. Add the branch to `readHealth` and `readVersion` in `Sources/Beacon/Probing/Prober.swift`.
-3. Add a static `Implementation` for it and list it in `Implementation.builtIns`.
+1. Add the branch to `readHealth` and `readVersion` in `Sources/Beacon/Probing/Prober.swift`.
+1. Add a static `Implementation` for it and list it in `Implementation.builtIns`.
 
 The add-application form, the implementations sheet and the config format pick it up with no
 further changes — the form's endpoint fields come from `Implementation.formFields`.
