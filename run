@@ -94,9 +94,14 @@ case "$cmd" in
       --exclude 'Sources/Beacon/UI/*' 'Sources/Beacon/BeaconApp.swift'
     ;;
   verify)
-    "$0" lint
-    scripts/build-app.sh --debug
-    "$0" coverage
+    if docs/rules/scripts/light-checks.sh; then
+      echo "verify: only docs or workflows changed: light checks only"
+      markdown --check
+    else
+      "$0" lint
+      scripts/build-app.sh --debug
+      "$0" coverage
+    fi
     ;;
   mocks) exec scripts/mock-server.sh "$@" ;;
   help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' ;;

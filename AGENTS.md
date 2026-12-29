@@ -16,7 +16,7 @@ A native macOS dashboard that shows the health and version of configured service
 ./run coverage   # tests, then the coverage gate; writes coverage/lcov.info
 ```
 
-Done means `./run verify` passes. Agents never format code by hand: the pre-commit hook does it.
+Done means `./run verify` passes. When only Markdown or workflow files changed since `origin/main`, `./run verify` runs just the Markdown check ("Light checks" in `docs/rules/README.md`), and CI skips a Markdown-only pull request. Agents never format code by hand: the pre-commit hook does it.
 
 ## Conventions
 
