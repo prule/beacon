@@ -1,0 +1,8 @@
+{
+  "name": "Beacon",
+  "description": "A native macOS dashboard for the health and version of your services, grouped by environment, team or group. Each service is checked on its own at a refresh interval that the most specific setting decides, and reads Spring Boot Actuator, plain text, JSON + JSONPath or a format you define in the app.",
+  "github": "https://github.com/prule/beacon",
+  "screenshot": "screenshots/beacon.webp",
+  "screenshotAlt": "Beacon dashboard screenshot",
+  "order": 5
+}
