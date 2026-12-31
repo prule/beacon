@@ -47,6 +47,20 @@ If your tool does not expand the `@` lines below, open and read each of those fi
 
 Pull updates with `git subtree pull` and the same arguments. Merge a pull request that adds or pulls the rules with a merge commit: a squash removes the `git-subtree-split` line the next pull needs. Never edit the vendored copy; change this repo instead.
 
+## Shared process
+
+`process/backlog-item.md` holds the steps for delivering a backlog item with OpenSpec, from proposal to PR. A project that works this way points to its vendored copy from `AGENTS.md`, and lists only its differences:
+
+```markdown
+## Process
+
+Before you start a backlog item, read `docs/rules/process/backlog-item.md` and follow it. Here:
+
+- Merge: once CI is green on the last commit, squash-merge the PR.
+```
+
+Don't write `@` before the path: Claude Code would then load the file in every session, not only when it is needed. The project's history shows which process it used: `git log -- docs/rules/process`.
+
 ## Light checks
 
 Tests can't find a fault in a docs-only change, so `./run verify` skips them when only Markdown or workflow files changed. `scripts/light-checks.sh` decides, and a project calls its vendored copy:

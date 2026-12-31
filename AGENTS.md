@@ -18,6 +18,12 @@ A native macOS dashboard that shows the health and version of configured service
 
 Done means `./run verify` passes. When only Markdown or workflow files changed since `origin/main`, `./run verify` runs just the Markdown check ("Light checks" in `docs/rules/README.md`), and CI skips a Markdown-only pull request. Agents never format code by hand: the pre-commit hook does it.
 
+## Process
+
+Before you start a backlog item, read [`docs/rules/process/backlog-item.md`](docs/rules/process/backlog-item.md) and follow it. The items are in [`BACKLOG.md`](BACKLOG.md). This project differs in these ways:
+
+- **Verify**: `./run verify` only (SonarQube is skipped because it has no Swift analyser).
+
 ## Conventions
 
 Follow the engineering rules, loaded here from `docs/rules/`. Say so before deviating.

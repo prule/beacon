@@ -30,7 +30,7 @@ DIFF_COVER=12.1.0
 
 # Skips what other tools own: the vendored rules, release-please's changelog, OpenSpec's files and archive, and the design hand-off.
 markdown() {
-  git ls-files -z '*.md' ':!docs/rules' ':!CHANGELOG.md' ':!.claude' ':!openspec/changes/archive' ':!configurable-macos-service-dashboard' |
+  git ls-files -z '*.md' ':!docs/rules' ':!CHANGELOG.md' ':!.claude' ':!.agents' ':!openspec/changes/archive' ':!configurable-macos-service-dashboard' |
     xargs -0 uvx --with "mdformat-gfm==$MDFORMAT_GFM" "mdformat@$MDFORMAT" "$@"
 }
 
