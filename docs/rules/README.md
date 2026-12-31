@@ -63,12 +63,12 @@ Don't write `@` before the path: Claude Code would then load the file in every s
 
 ## Light checks
 
-Tests can't find a fault in a docs-only change, so `./run verify` skips them when only Markdown or workflow files changed. `scripts/light-checks.sh` decides, and a project calls its vendored copy:
+Tests can't find a fault in a docs-only change, so `./run verify` skips them when only Markdown, workflow files or root `portfolio.json` changed. `scripts/light-checks.sh` decides, and a project calls its vendored copy:
 
 ```bash
 verify)
   if docs/rules/scripts/light-checks.sh; then
-    echo "verify: only docs or workflows changed: light checks only, sonar-check not needed"
+    echo "verify: only docs, workflows or portfolio.json changed: light checks only, sonar-check not needed"
     pnpm run verify:light # the format check, plus any check of the docs themselves
   else
     pnpm run verify
@@ -80,6 +80,16 @@ verify)
 - In CI, add `paths-ignore: ['**.md']` under both `pull_request` and `push`, unless the build reads Markdown. Don't add it to a check that branch protection requires: GitHub leaves a skipped required check pending, which blocks the merge.
 - The build tool's own full task, here `pnpm run verify`, still runs everything.
 - A workflow file is only format-checked locally, so run any script it changes by hand.
+
+## Version file
+
+Web apps and static sites expose their deployed version at `/version.json` (`{ "version", "commit", "builtAt" }`), written at build or deploy time by `scripts/write-version.sh`:
+
+```bash
+docs/rules/scripts/write-version.sh dist/version.json
+```
+
+It reads `version` from `package.json`, `version.txt` or the latest git tag, and `commit` from `git describe --always --dirty` (falling back to `CF_PAGES_COMMIT_SHA` or `GITHUB_SHA`). Serve `/version.json` with `Cache-Control: no-cache`, exclude it from PWA precaching, and gitignore it when written into a static `public/` directory.
 
 ## Why this shape
 
