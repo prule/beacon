@@ -25,9 +25,11 @@ This design introduces named boards as tabs (`BoardTab`) while keeping SwiftUI v
 ## Decisions
 
 ### 1. Type naming: `BoardTab` instead of `Tab`
+
 SwiftUI on macOS 15+ defines `SwiftUI.Tab`, which would collide with a model type named `Tab` in every view file. Naming the model `BoardTab` avoids ambiguity everywhere.
 
 ### 2. Pure value type `TabBoard` for tab state and rules
+
 `Sources/Beacon/Models/TabBoard.swift` owns:
 
 - `tabs: [BoardTab]` (invariant: non-empty; initialiser guarantees a `Default` tab if given an empty list)
@@ -40,6 +42,7 @@ SwiftUI on macOS 15+ defines `SwiftUI.Tab`, which would collide with a model typ
 `AppStore` wraps `TabBoard` as `@Published private(set) var board = TabBoard()` and exposes computed properties for the active tab (`applications`, `needsAttention`, `groupKeys`, `groupedApplications`, `scopeSummary`) and for the menu bar (`unmutedApplications`, `menuBarNeedsAttention`, `menuBarLabel`, `menuBarSummary`, `hasFailures`).
 
 ### 3. Config v2 schema and v1 backward compatibility
+
 `BeaconConfig`:
 
 ```swift
@@ -51,6 +54,7 @@ struct BeaconConfig: Codable, Hashable {
     var implementations: [Implementation] = []
 }
 ```
+
 Decoding rules in `BeaconConfig.init(from:)`:
 
 - If `tabs` is present: decode `tabs`; if empty, default to `[BoardTab(name: BoardTab.defaultName)]`. Decode `selectedTabID` if present.
@@ -59,11 +63,13 @@ Decoding rules in `BeaconConfig.init(from:)`:
 - `BoardTab.init(from:)` defaults `id` to `UUID()`, `muted` to `false`, and `applications` to `[]` so hand-authored YAML/JSON configs remain concise.
 
 ### 4. Checking and notifications across tabs
+
 - `RefreshSchedule.due` and `refreshAll()` continue to check `board.allApplications` so switching to any tab shows up-to-date statuses.
 - `AppStore.check(_:)` checks `!board.isMuted(appID: app.id)` before sending a down notification.
 - `MenuBarExtra` label and `MenuBarPopoverView` read `unmutedApplications`, `menuBarNeedsAttention`, `menuBarLabel`, `menuBarSummary`, and `hasFailures` so muted tabs never pollute the menu bar.
 
 ### 5. Tab bar UI
+
 A thin `TabBarView` sits directly beneath the window header in `MainWindowView`:
 
 - Horizontal strip of tabs showing name, muted bell-slash icon (when muted), and app count.
