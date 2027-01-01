@@ -10,11 +10,11 @@
 
 ## Status
 
-| #   | Outcome                                                                                                  | Status | PR  |
-| --- | -------------------------------------------------------------------------------------------------------- | ------ | --- |
-| B-1 | Organise applications into separate tabs, each with its own sidebar, and mute a tab from the menu bar    | Ready  | —   |
-| B-2 | Import a configuration into a chosen tab (existing or new), choosing to replace or merge for that tab    | Ready  | —   |
-| B-3 | Monitor websites with HTTP 2xx reachability on `/` and a consistent `/version.json` (version + git hash) | Ready  | —   |
+| #   | Outcome                                                                                                  | Status      | PR  |
+| --- | -------------------------------------------------------------------------------------------------------- | ----------- | --- |
+| B-1 | Organise applications into separate tabs, each with its own sidebar, and mute a tab from the menu bar    | In progress | —   |
+| B-2 | Import a configuration into a chosen tab (existing or new), choosing to replace or merge for that tab    | Ready       | —   |
+| B-3 | Monitor websites with HTTP 2xx reachability on `/` and a consistent `/version.json` (version + git hash) | Ready       | —   |
 
 ______________________________________________________________________
 

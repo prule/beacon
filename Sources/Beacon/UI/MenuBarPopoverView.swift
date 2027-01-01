@@ -14,7 +14,7 @@ struct MenuBarPopoverView: View {
                     .tracking(0.24)
                     .foregroundStyle(Theme.ink)
                 Spacer()
-                Text(store.scopeSummary)
+                Text(store.menuBarSummary)
                     .font(Theme.mono(11, .medium))
                     .monospacedDigit()
                     .foregroundStyle(Theme.muted)
@@ -48,29 +48,25 @@ struct MenuBarPopoverView: View {
                     .padding(.top, 12)
                     .padding(.bottom, 6)
 
-                if store.needsAttention.isEmpty {
-                    Text(
-                        store.applications.isEmpty
-                            ? "No applications configured yet."
-                            : "Every application reported UP on the last check."
-                    )
-                    .font(Theme.ui(12))
-                    .foregroundStyle(Theme.muted)
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 12)
+                if store.menuBarNeedsAttention.isEmpty {
+                    Text(emptyMessage)
+                        .font(Theme.ui(12))
+                        .foregroundStyle(Theme.muted)
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 12)
                 } else {
                     // The popover window gives the scroll view no height of its own,
                     // so it is sized to its rows and capped.
                     ScrollView {
                         VStack(spacing: 2) {
-                            ForEach(store.needsAttention) { app in
+                            ForEach(store.menuBarNeedsAttention) { app in
                                 row(app)
                             }
                         }
                         .padding(.horizontal, 8)
                         .padding(.bottom, 8)
                     }
-                    .frame(height: min(CGFloat(store.needsAttention.count) * 45 + 8, 264))
+                    .frame(height: min(CGFloat(store.menuBarNeedsAttention.count) * 45 + 8, 264))
                     .scrollIndicators(.never)
                 }
             }
@@ -78,7 +74,7 @@ struct MenuBarPopoverView: View {
             HStack(spacing: 6) {
                 Button("Refresh all") { store.refreshAll() }
                     .buttonStyle(PopoverButtonStyle(fill: Theme.chrome, stroke: Theme.border, foreground: Theme.ink2))
-                    .disabled(store.isRefreshing || store.applications.isEmpty)
+                    .disabled(store.isRefreshing || store.allApplications.isEmpty)
                 Button("Open dashboard", action: openDashboard)
                     .buttonStyle(PopoverButtonStyle(fill: Theme.ink, stroke: Theme.ink, foreground: .white))
             }
@@ -88,6 +84,12 @@ struct MenuBarPopoverView: View {
         }
         .frame(width: 318)
         .background(Theme.panel)
+    }
+
+    private var emptyMessage: String {
+        if store.allApplications.isEmpty { return "No applications configured yet." }
+        if store.unmutedApplications.isEmpty { return "All tabs are muted." }
+        return "Every application reported UP on the last check."
     }
 
     private func row(_ app: ServiceApp) -> some View {

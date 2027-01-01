@@ -146,7 +146,7 @@ struct ImportExportSheet: View {
 
     /// The environment, team or group names the applications use, sorted; empty names are no grouping.
     private func names(for kind: GroupBy) -> [String] {
-        let names = store.applications.map { app -> String in
+        let names = store.allApplications.map { app -> String in
             switch kind {
             case .environment: return app.environment
             case .team: return app.team

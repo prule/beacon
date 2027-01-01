@@ -60,6 +60,10 @@ struct BeaconApp: App {
             .keyboardShortcut("n", modifiers: .command)
         }
         CommandGroup(after: .newItem) {
+            Button("New Tab…") {
+                NotificationCenter.default.post(name: .beaconNewTab, object: nil)
+            }
+            .keyboardShortcut("t", modifiers: .command)
             Button("Import / Export Config…") {
                 NotificationCenter.default.post(name: .beaconOpenImportExport, object: nil)
             }
