@@ -66,6 +66,9 @@ states each scenario exercises, and how to add a mock service of your own.
 
 ## What's in the window
 
+- **Tabs** — organise applications into separate boards (such as *Portfolio* and *Samples*), each
+  with its own sidebar. Create, rename, mute, or delete tabs from the tab bar. Muting a tab hides
+  its services from the menu bar count, failure indicator, popover, and down notifications.
 - **Grid / Table** — the same data as a dense card grid or a compact table, switched from the
   toolbar or the Dashboard menu.
 - **Grouping** — by environment, team, or a custom group you assign per application. `SWITCH`
@@ -80,7 +83,7 @@ states each scenario exercises, and how to add a mock service of your own.
 - **About and Send Feedback** — in the Beacon menu and as ⓘ and speech-bubble buttons in the
   popover. Feedback goes to a Google Form with the app version; the email field is optional.
 
-Keyboard: `⌘R` refresh all, `⌘N` add application, `⇧⌘I` import/export.
+Keyboard: `⌘R` refresh all, `⌘N` add application, `⌘T` new tab, `⇧⌘I` import/export.
 
 ## Implementations
 

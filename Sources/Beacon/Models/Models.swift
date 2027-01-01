@@ -428,13 +428,97 @@ struct RefreshSettings: Codable, Hashable {
     }
 }
 
+// MARK: - Tabs
+
+/// A named board of applications. Muting a tab hides its applications from the menu bar
+/// count, failure indicator, popover and down notifications.
+struct BoardTab: Codable, Hashable, Identifiable {
+    static let defaultName = "Default"
+
+    var id: UUID = UUID()
+    var name: String
+    var muted: Bool = false
+    var applications: [ServiceApp] = []
+
+    init(id: UUID = UUID(), name: String, muted: Bool = false, applications: [ServiceApp] = []) {
+        self.id = id
+        self.name = name
+        self.muted = muted
+        self.applications = applications
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        name = try container.decode(String.self, forKey: .name)
+        muted = try container.decodeIfPresent(Bool.self, forKey: .muted) ?? false
+        applications = try container.decodeIfPresent([ServiceApp].self, forKey: .applications) ?? []
+    }
+}
+
 // MARK: - Persisted document
 
 /// The whole configuration, as written to disk and as exported to JSON / YAML.
 struct BeaconConfig: Codable, Hashable {
-    var version: Int = 1
+    static let currentVersion = 2
+
+    var version: Int = BeaconConfig.currentVersion
     var settings: Settings = Settings()
-    var applications: [ServiceApp] = []
+    var tabs: [BoardTab] = [BoardTab(name: BoardTab.defaultName)]
+    var selectedTabID: UUID?
     /// Custom implementations only — built-ins ship with the app.
     var implementations: [Implementation] = []
+
+    /// Every application across all tabs, in tab order.
+    var allApplications: [ServiceApp] { tabs.flatMap(\.applications) }
+
+    init(
+        version: Int = BeaconConfig.currentVersion,
+        settings: Settings = Settings(),
+        tabs: [BoardTab] = [BoardTab(name: BoardTab.defaultName)],
+        selectedTabID: UUID? = nil,
+        implementations: [Implementation] = []
+    ) {
+        self.version = version
+        self.settings = settings
+        self.tabs = tabs.isEmpty ? [BoardTab(name: BoardTab.defaultName)] : tabs
+        self.selectedTabID = selectedTabID
+        self.implementations = implementations
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case version
+        case settings
+        case tabs
+        case selectedTabID
+        case applications
+        case implementations
+    }
+
+    /// Decodes both v2 configs (`tabs`) and legacy v1 configs (flat `applications` list).
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        settings = try container.decodeIfPresent(Settings.self, forKey: .settings) ?? Settings()
+        implementations = try container.decodeIfPresent([Implementation].self, forKey: .implementations) ?? []
+
+        if let decodedTabs = try container.decodeIfPresent([BoardTab].self, forKey: .tabs) {
+            version = try container.decodeIfPresent(Int.self, forKey: .version) ?? Self.currentVersion
+            tabs = decodedTabs.isEmpty ? [BoardTab(name: BoardTab.defaultName)] : decodedTabs
+            selectedTabID = try container.decodeIfPresent(UUID.self, forKey: .selectedTabID)
+        } else {
+            let legacyApps = try container.decodeIfPresent([ServiceApp].self, forKey: .applications) ?? []
+            version = Self.currentVersion
+            tabs = [BoardTab(name: BoardTab.defaultName, applications: legacyApps)]
+            selectedTabID = nil
+        }
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(version, forKey: .version)
+        try container.encode(settings, forKey: .settings)
+        try container.encode(tabs, forKey: .tabs)
+        try container.encodeIfPresent(selectedTabID, forKey: .selectedTabID)
+        try container.encode(implementations, forKey: .implementations)
+    }
 }

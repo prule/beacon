@@ -14,9 +14,20 @@ struct AppGroup: Identifiable {
 @MainActor
 final class AppStore: ObservableObject {
 
-    @Published private(set) var applications: [ServiceApp] = []
+    @Published private(set) var board = TabBoard()
     @Published private(set) var customImplementations: [Implementation] = []
     @Published var settings = Settings() { didSet { if settings != oldValue { scheduleSave() } } }
+
+    /// The active tab's applications (drives the main window sidebar and content).
+    var applications: [ServiceApp] { board.activeApplications }
+    /// All applications across every tab (drives background checks and implementation usage).
+    var allApplications: [ServiceApp] { board.allApplications }
+    /// Applications in unmuted tabs (drives the menu bar count, indicator and popover).
+    var unmutedApplications: [ServiceApp] { board.unmutedApplications }
+    var tabs: [BoardTab] { board.tabs }
+    var activeTab: BoardTab { board.activeTab }
+    var selectedTabID: UUID { board.selectedTabID }
+    var canDeleteTab: Bool { board.canDeleteTab }
 
     /// Last result per application.
     @Published private(set) var results: [UUID: CheckResult] = [:]
@@ -29,7 +40,7 @@ final class AppStore: ObservableObject {
     @Published var filter: SidebarFilter = .all
     @Published var lastError: String?
 
-    private let store = ConfigStore()
+    private let store: ConfigStore
     private let notifier = Notifier()
     private var saveWorkItem: DispatchWorkItem?
     private var autoRefresh: Task<Void, Never>?
@@ -37,7 +48,8 @@ final class AppStore: ObservableObject {
     /// Kept so per-app history stays bounded on disk.
     private let historyLimit = 200
 
-    init(loadFromDisk: Bool = true) {
+    init(loadFromDisk: Bool = true, directory: URL? = nil) {
+        store = ConfigStore(directory: directory)
         guard loadFromDisk else { return }
         if let config = store.load() {
             apply(config)
@@ -60,7 +72,7 @@ final class AppStore: ObservableObject {
     }
 
     func usageCount(of implementation: Implementation) -> Int {
-        applications.filter { $0.implementationID == implementation.id }.count
+        allApplications.filter { $0.implementationID == implementation.id }.count
     }
 
     func addCustomImplementation(_ implementation: Implementation) {
@@ -81,29 +93,72 @@ final class AppStore: ObservableObject {
     func deleteCustomImplementation(_ implementation: Implementation) {
         customImplementations.removeAll { $0.id == implementation.id }
         // Applications pointing at it fall back to Actuator rather than disappearing.
-        for index in applications.indices where applications[index].implementationID == implementation.id {
-            applications[index].implementationID = Implementation.actuator.id
+        board.resetImplementation(from: implementation.id, to: Implementation.actuator.id)
+        scheduleSave()
+    }
+
+    // MARK: - Tabs
+
+    func selectTab(_ id: UUID) {
+        guard board.selectTab(id: id) else { return }
+        filter = .all
+        scheduleSave()
+    }
+
+    @discardableResult
+    func addTab(name: String) -> BoardTab {
+        let tab = board.addTab(name: name)
+        filter = .all
+        scheduleSave()
+        return tab
+    }
+
+    func renameTab(_ id: UUID, to name: String) {
+        guard board.renameTab(id: id, to: name) else { return }
+        scheduleSave()
+    }
+
+    func deleteTab(_ id: UUID) {
+        let before = board.tabs.count
+        let removedIDs = board.deleteTab(id: id)
+        guard board.tabs.count != before else { return }
+        for appID in removedIDs {
+            results[appID] = nil
+            history[appID] = nil
         }
+        filter = .all
+        scheduleSave()
+    }
+
+    func setMuted(_ muted: Bool, for id: UUID) {
+        board.setMuted(muted, for: id)
+        scheduleSave()
+    }
+
+    func toggleMuted(_ id: UUID) {
+        board.toggleMuted(id: id)
         scheduleSave()
     }
 
     // MARK: - Applications
 
+    func application(id: UUID) -> ServiceApp? { board.application(id: id) }
+
     func addApplication(_ app: ServiceApp) {
-        applications.append(app)
+        board.addApplication(app)
         scheduleSave()
         Task { await check(app) }
     }
 
     func updateApplication(_ app: ServiceApp) {
-        guard let index = applications.firstIndex(where: { $0.id == app.id }) else { return }
-        applications[index] = app
+        guard board.application(id: app.id) != nil else { return }
+        board.updateApplication(app)
         scheduleSave()
         Task { await check(app) }
     }
 
     func deleteApplication(_ app: ServiceApp) {
-        applications.removeAll { $0.id == app.id }
+        board.deleteApplication(id: app.id)
         results[app.id] = nil
         history[app.id] = nil
         scheduleSave()
@@ -132,7 +187,7 @@ final class AppStore: ObservableObject {
     func checkDue(now: Date = Date()) async {
         guard !isRefreshing else { return }
         let due = RefreshSchedule.due(
-            apps: applications, results: results, inFlight: inFlight, refresh: settings.refresh, now: now)
+            apps: allApplications, results: results, inFlight: inFlight, refresh: settings.refresh, now: now)
         guard !due.isEmpty else { return }
         await withTaskGroup(of: Void.self) { group in
             for app in due {
@@ -143,7 +198,7 @@ final class AppStore: ObservableObject {
 
     func refreshAll() {
         guard !isRefreshing else { return }
-        let apps = applications
+        let apps = allApplications
         guard !apps.isEmpty else { return }
         isRefreshing = true
         Task {
@@ -173,7 +228,7 @@ final class AppStore: ObservableObject {
         if points.count > historyLimit { points.removeFirst(points.count - historyLimit) }
         history[app.id] = points
 
-        if settings.notifyOnDown, result.state == .down, previous != .down {
+        if board.shouldNotifyDown(appID: app.id, notifyOnDown: settings.notifyOnDown, newState: result.state, previousState: previous) {
             notifier.serviceWentDown(
                 name: app.name,
                 environment: app.environment,
@@ -277,20 +332,28 @@ final class AppStore: ObservableObject {
         return "\(apps.count) apps · \(apps.count - failing) up · \(failing) failing"
     }
 
-    var menuBarLabel: String {
-        let up = applications.filter { state(of: $0) == .up }.count
-        return "\(up)/\(applications.count)"
+    var menuBarNeedsAttention: [ServiceApp] {
+        board.unmutedNeedsAttention { state(of: $0) }
     }
 
-    var hasFailures: Bool { !needsAttention.isEmpty }
+    var menuBarLabel: String {
+        board.menuBarLabel { state(of: $0) }
+    }
+
+    var menuBarSummary: String {
+        board.menuBarSummary { state(of: $0) }
+    }
+
+    var hasFailures: Bool { !menuBarNeedsAttention.isEmpty }
 
     // MARK: - Import / export
 
     var currentConfig: BeaconConfig {
         BeaconConfig(
-            version: 1,
+            version: BeaconConfig.currentVersion,
             settings: settings,
-            applications: applications,
+            tabs: board.tabs,
+            selectedTabID: board.selectedTabID,
             implementations: customImplementations)
     }
 
@@ -298,32 +361,26 @@ final class AppStore: ObservableObject {
         try ConfigCodec.export(currentConfig, as: format)
     }
 
-    /// Replaces the whole configuration, or merges applications and implementations into it.
+    /// Replaces the whole configuration, or merges tabs and implementations into it.
     func importConfig(_ text: String, merge: Bool) throws {
         let config = try ConfigCodec.import(text)
         if merge {
-            var seenApps = Set(applications.map { "\($0.name)|\($0.environment)|\($0.baseURL)" })
-            for app in config.applications {
-                let key = "\(app.name)|\(app.environment)|\(app.baseURL)"
-                guard !seenApps.contains(key) else { continue }
-                seenApps.insert(key)
-                var copy = app
-                if applications.contains(where: { $0.id == app.id }) { copy.id = UUID() }
-                applications.append(copy)
-            }
+            board.merge(tabs: config.tabs)
             for implementation in config.implementations where !customImplementations.contains(where: { $0.id == implementation.id }) {
                 customImplementations.append(implementation)
             }
         } else {
             apply(config)
-            results = results.filter { key, _ in applications.contains { $0.id == key } }
-            history = history.filter { key, _ in applications.contains { $0.id == key } }
+            let validIDs = Set(allApplications.map(\.id))
+            results = results.filter { validIDs.contains($0.key) }
+            history = history.filter { validIDs.contains($0.key) }
         }
         saveNow()
     }
 
     private func apply(_ config: BeaconConfig) {
-        applications = config.applications
+        board = TabBoard(tabs: config.tabs, selectedTabID: config.selectedTabID)
+        filter = .all
         customImplementations = config.implementations.map {
             var implementation = $0
             implementation.isBuiltIn = false
@@ -366,12 +423,16 @@ struct ConfigStore {
 
     let directory: URL
 
-    init() {
-        let base =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        directory = base.appendingPathComponent("Beacon", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    init(directory: URL? = nil) {
+        if let directory {
+            self.directory = directory
+        } else {
+            let base =
+                FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+                ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
+            self.directory = base.appendingPathComponent("Beacon", isDirectory: true)
+        }
+        try? FileManager.default.createDirectory(at: self.directory, withIntermediateDirectories: true)
     }
 
     var configURL: URL { directory.appendingPathComponent("config.json") }

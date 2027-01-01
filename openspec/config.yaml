@@ -19,6 +19,9 @@ context: |
   all checks every service at once.
 
   Core capabilities:
+  - Separate boards in tabs, each with its own sidebar and optional mute
+    (excluding a muted tab from the menu bar count, failure indicator,
+    popover, and down notifications).
   - Dashboard in a main window and a menu-bar (status item) popover; layout
     switches between a dense card grid and a compact table.
   - Grouping by environment, team, or a custom user-defined group.
@@ -32,6 +35,7 @@ context: |
   - Local mock services (`./run mocks`) for offline testing.
 
   Domain model:
+  - BoardTab { id, name, muted, applications } — a named board of services.
   - ServiceApp { name, baseURL, environment, team, group, implementationID,
     versionPath, healthPath, per-app versionJSONPath / healthJSONPath / upValues,
     refreshMinutes? }
@@ -39,8 +43,9 @@ context: |
     mappingIsPerApplication, isBuiltIn }
   - CheckResult { state, version, components, latency, raw exchanges }
   - RefreshSettings { minutes, environments, teams, groups } — in settings.refresh.
-  - BeaconConfig { settings, applications, custom implementations } — the
-    persisted and exported document.
+  - BeaconConfig { version, settings, tabs, selectedTabID?, custom implementations }
+    — the persisted and exported document (v2; decodes legacy v1 flat
+    applications into a single Default tab).
   Adding an adapter = a new AdapterEngine case plus a branch in Prober's
   readHealth / readVersion.
 

@@ -26,6 +26,8 @@ struct MainWindowView: View {
             VStack(spacing: 0) {
                 header
                 Divider().overlay(Theme.border)
+                TabBarView()
+                Divider().overlay(Theme.border)
                 HStack(spacing: 0) {
                     sidebar
                     Divider().overlay(Theme.border)
@@ -99,7 +101,7 @@ struct MainWindowView: View {
                     }
                 }
                 .buttonStyle(SecondaryButtonStyle())
-                .disabled(store.isRefreshing || store.applications.isEmpty)
+                .disabled(store.isRefreshing || store.allApplications.isEmpty)
                 .keyboardShortcut("r", modifiers: .command)
 
                 Button {
@@ -293,7 +295,7 @@ struct MainWindowView: View {
                         .padding(.top, 46)
                         .padding(.bottom, 30)
                 case .detail(let id):
-                    if let app = store.applications.first(where: { $0.id == id }) {
+                    if let app = store.application(id: id) {
                         DetailSheet(
                             app: app,
                             onEdit: { sheet = .add(app) },
@@ -319,4 +321,5 @@ struct MainWindowView: View {
 extension Notification.Name {
     static let beaconOpenAddSheet = Notification.Name("beacon.openAddSheet")
     static let beaconOpenImportExport = Notification.Name("beacon.openImportExport")
+    static let beaconNewTab = Notification.Name("beacon.newTab")
 }
