@@ -7,12 +7,54 @@ struct ImportExportSheet: View {
     @EnvironmentObject private var store: AppStore
     let onClose: () -> Void
 
+    private enum TargetChoice: Hashable {
+        case existing(UUID)
+        case newTab
+    }
+
+    private struct PendingReplace {
+        let text: String
+        let target: ImportTarget
+        let targetName: String
+        let existingCount: Int
+        let incomingCount: Int
+    }
+
     @State private var format: ConfigCodec.Format = .json
-    @State private var merge = false
+    @State private var targetChoice: TargetChoice = .newTab
+    @State private var newTabName = ""
+    @State private var mode: ImportMode = .merge
+    @State private var pendingReplace: PendingReplace?
     @State private var message: (text: String, ok: Bool)?
 
     private var preview: String {
         (try? store.exportConfig(as: format)) ?? "Could not render the configuration."
+    }
+
+    private var resolvedTarget: ImportTarget {
+        switch targetChoice {
+        case .existing(let id): return .existing(id)
+        case .newTab: return .new(newTabName)
+        }
+    }
+
+    private var canImport: Bool {
+        if case .newTab = targetChoice {
+            return !newTabName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        return true
+    }
+
+    private var importHint: String {
+        if case .newTab = targetChoice {
+            return "Creates a new tab, switches to it, and checks imported applications."
+        }
+        switch mode {
+        case .merge:
+            return "Appends new applications to the chosen tab, skips duplicates, and leaves other tabs untouched."
+        case .replace:
+            return "Replaces only the chosen tab's applications while leaving all other tabs untouched."
+        }
     }
 
     var body: some View {
@@ -49,26 +91,43 @@ struct ImportExportSheet: View {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 9) {
+                VStack(alignment: .leading, spacing: 11) {
                     SectionLabel(text: "IMPORT")
+                    HStack(spacing: 12) {
+                        Picker("Target tab", selection: $targetChoice) {
+                            ForEach(store.tabs) { tab in
+                                Text("\(tab.name) (\(tab.applications.count))")
+                                    .tag(TargetChoice.existing(tab.id))
+                            }
+                            Divider()
+                            Text("New tab…").tag(TargetChoice.newTab)
+                        }
+                        .pickerStyle(.menu)
+                        .labelsHidden()
+                        .frame(maxWidth: 240, alignment: .leading)
+                        .accessibilityLabel("Target tab")
+
+                        Spacer()
+
+                        Segmented(selection: $mode, options: [(.merge, "Merge"), (.replace, "Replace")])
+                    }
+
+                    if case .newTab = targetChoice {
+                        FormField(label: "New tab name", placeholder: "Portfolio", text: $newTabName)
+                    }
+
                     HStack(spacing: 10) {
                         Button("Choose file…") { openFile() }
                             .buttonStyle(SecondaryButtonStyle(fontSize: 12))
+                            .disabled(!canImport)
                         Button("Paste from clipboard") { pasteFromClipboard() }
                             .buttonStyle(SecondaryButtonStyle(fontSize: 12))
-                        Spacer()
-                        Toggle("Merge into current config", isOn: $merge)
-                            .toggleStyle(.checkbox)
-                            .font(Theme.ui(12))
-                            .foregroundStyle(Theme.ink3)
+                            .disabled(!canImport)
                     }
-                    Text(
-                        merge
-                            ? "New applications and implementations are appended; duplicates are skipped."
-                            : "The current configuration is replaced entirely."
-                    )
-                    .font(Theme.ui(11))
-                    .foregroundStyle(Theme.faint)
+
+                    Text(importHint)
+                        .font(Theme.ui(11))
+                        .foregroundStyle(Theme.faint)
                 }
 
                 refreshSettings
@@ -112,6 +171,29 @@ struct ImportExportSheet: View {
             }
             .padding(.horizontal, 22)
             .padding(.vertical, 12)
+        }
+        .onAppear {
+            targetChoice = .existing(store.selectedTabID)
+        }
+        .alert(
+            "Replace applications in \"\(pendingReplace?.targetName ?? "")\"?",
+            isPresented: Binding(
+                get: { pendingReplace != nil },
+                set: { if !$0 { pendingReplace = nil } })
+        ) {
+            Button("Cancel", role: .cancel) { pendingReplace = nil }
+            Button("Replace", role: .destructive) {
+                if let pending = pendingReplace {
+                    performImport(pending.text, into: pending.target, mode: .replace)
+                }
+                pendingReplace = nil
+            }
+        } message: {
+            if let pending = pendingReplace {
+                let existing = "\(pending.existingCount) existing \(pending.existingCount == 1 ? "application" : "applications")"
+                let incoming = "\(pending.incomingCount) imported \(pending.incomingCount == 1 ? "application" : "applications")"
+                Text("This replaces \(existing) with \(incoming). Other tabs are untouched.")
+            }
         }
     }
 
@@ -194,8 +276,7 @@ struct ImportExportSheet: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             let text = try String(contentsOf: url, encoding: .utf8)
-            try store.importConfig(text, merge: merge)
-            message = ("Imported \(url.lastPathComponent)", true)
+            beginImport(text)
         } catch {
             message = (error.localizedDescription, false)
         }
@@ -206,9 +287,37 @@ struct ImportExportSheet: View {
             message = ("The clipboard is empty", false)
             return
         }
+        beginImport(text)
+    }
+
+    private func beginImport(_ text: String) {
+        let target = resolvedTarget
         do {
-            try store.importConfig(text, merge: merge)
-            message = ("Imported from the clipboard", true)
+            let parsed = try ConfigCodec.import(text)
+            if store.requiresReplaceConfirmation(target: target, mode: mode),
+                case .existing(let id) = target,
+                let tab = store.tabs.first(where: { $0.id == id })
+            {
+                pendingReplace = PendingReplace(
+                    text: text,
+                    target: target,
+                    targetName: tab.name,
+                    existingCount: tab.applications.count,
+                    incomingCount: parsed.allApplications.count)
+                return
+            }
+            performImport(text, into: target, mode: mode)
+        } catch {
+            message = (error.localizedDescription, false)
+        }
+    }
+
+    private func performImport(_ text: String, into target: ImportTarget, mode: ImportMode) {
+        do {
+            let outcome = try store.importConfig(text, into: target, mode: mode)
+            targetChoice = .existing(outcome.targetTabID)
+            newTabName = ""
+            message = (outcome.summary, true)
         } catch {
             message = (error.localizedDescription, false)
         }

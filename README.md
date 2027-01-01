@@ -79,7 +79,9 @@ states each scenario exercises, and how to add a mock service of your own.
 - **Menu bar** — a status item showing `up/total` with a red dot when anything is failing, and
   a popover listing what needs attention.
 - **Notifications** — one notification when a service transitions into DOWN.
-- **Import / export** — the whole configuration as JSON or YAML, replacing or merging.
+- **Import / export** — export the whole configuration as JSON or YAML, and import into any
+  existing tab or a new tab (choosing **Merge** or **Replace** for that tab without affecting
+  other tabs).
 - **About and Send Feedback** — in the Beacon menu and as ⓘ and speech-bubble buttons in the
   popover. Feedback goes to a Google Form with the app version; the email field is optional.
 
