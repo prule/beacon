@@ -166,25 +166,103 @@ struct TabBoardTests {
         #expect(board.application(id: app.id) == nil)
     }
 
-    @Test("Merging tabs combines matching tab names without duplicates and appends new tabs")
-    func mergeTabsDeduplicatesAndAppends() {
+    // MARK: - Tab-targeted import
+
+    @Test("Replace confirmation is required only when replacing a non-empty existing tab")
+    func replaceConfirmationRules() {
+        let nonEmpty = BoardTab(name: "Portfolio", applications: [makeApp("SiteA")])
+        let empty = BoardTab(name: "Empty")
+        let board = TabBoard(tabs: [nonEmpty, empty], selectedTabID: nonEmpty.id)
+
+        #expect(board.requiresReplaceConfirmation(target: .existing(nonEmpty.id), mode: .replace))
+        #expect(!board.requiresReplaceConfirmation(target: .existing(nonEmpty.id), mode: .merge))
+        #expect(!board.requiresReplaceConfirmation(target: .existing(empty.id), mode: .replace))
+        #expect(!board.requiresReplaceConfirmation(target: .new("Fresh"), mode: .replace))
+        #expect(!board.requiresReplaceConfirmation(target: .existing(UUID()), mode: .replace))
+    }
+
+    @Test("Replace modifies only the chosen tab and leaves other tabs untouched")
+    func replaceSingleTabLeavesOthersUntouched() {
+        let oldProd = makeApp("OldProd")
+        let sampleApp = makeApp("Mock", env: "Local")
+        let portfolio = BoardTab(name: "Portfolio", applications: [oldProd])
+        let samples = BoardTab(name: "Samples", muted: true, applications: [sampleApp])
+        var board = TabBoard(tabs: [portfolio, samples], selectedTabID: samples.id)
+
+        let incoming = ServiceApp(id: sampleApp.id, name: "NewProd", baseURL: "https://new.example", environment: "Production")
+        let outcome = board.importApplications([incoming], into: .existing(portfolio.id), mode: .replace)
+
+        #expect(outcome.targetTabID == portfolio.id)
+        #expect(outcome.removedAppIDs == [oldProd.id])
+        #expect(outcome.addedApps.count == 1)
+        #expect(outcome.addedApps[0].id != sampleApp.id)
+        #expect(outcome.skippedCount == 0)
+        #expect(outcome.summary == "Imported 1 app into Portfolio")
+        #expect(board.selectedTabID == portfolio.id)
+        #expect(board.tabs[0].applications.map(\.name) == ["NewProd"])
+        #expect(board.tabs[1].applications == [sampleApp])
+        #expect(board.tabs[1].muted)
+    }
+
+    @Test("Merge appends non-duplicates, skips duplicates, and leaves other tabs untouched")
+    func mergeSingleTabReportsAddedAndSkipped() {
         let existing = makeApp("Checkout")
         let duplicate = ServiceApp(
             id: existing.id, name: "Checkout", baseURL: existing.baseURL, environment: existing.environment)
         let extra = makeApp("Billing")
-        let mock = makeApp("Mock", env: "Local")
+        let sampleApp = makeApp("Mock", env: "Local")
 
-        var board = TabBoard(tabs: [BoardTab(name: "Portfolio", applications: [existing])])
-        board.merge(tabs: [
-            BoardTab(name: "portfolio", applications: [duplicate, extra]),
-            BoardTab(name: "Samples", muted: true, applications: [mock]),
-        ])
+        let portfolio = BoardTab(name: "Portfolio", applications: [existing])
+        let samples = BoardTab(name: "Samples", applications: [sampleApp])
+        var board = TabBoard(tabs: [portfolio, samples], selectedTabID: portfolio.id)
+
+        let outcome = board.importApplications([duplicate, extra], into: .existing(portfolio.id), mode: .merge)
+
+        #expect(outcome.addedApps.map(\.name) == ["Billing"])
+        #expect(outcome.skippedCount == 1)
+        #expect(outcome.removedAppIDs.isEmpty)
+        #expect(outcome.summary == "Added 1, skipped 1 in Portfolio")
+        #expect(board.tabs[0].applications.map(\.name) == ["Checkout", "Billing"])
+        #expect(board.tabs[1].applications == [sampleApp])
+    }
+
+    @Test("Importing into a new tab creates it, switches to it, and populates it")
+    func importIntoNewTabCreatesAndSwitches() {
+        let existing = makeApp("Existing")
+        let portfolio = BoardTab(name: "Portfolio", applications: [existing])
+        var board = TabBoard(tabs: [portfolio], selectedTabID: portfolio.id)
+
+        let importedA = makeApp("SiteA")
+        let importedB = makeApp("SiteB")
+        let outcome = board.importApplications([importedA, importedB], into: .new("  Websites  "), mode: .replace)
 
         #expect(board.tabs.count == 2)
-        #expect(board.tabs[0].applications.map(\.name) == ["Checkout", "Billing"])
-        #expect(board.tabs[1].name == "Samples")
-        #expect(board.tabs[1].muted)
-        #expect(board.tabs[1].applications.map(\.name) == ["Mock"])
+        #expect(board.activeTab.name == "Websites")
+        #expect(board.selectedTabID == outcome.targetTabID)
+        #expect(board.activeApplications.map(\.name) == ["SiteA", "SiteB"])
+        #expect(board.tabs[0].applications == [existing])
+        #expect(outcome.summary == "Imported 2 apps into Websites")
+    }
+
+    @Test("Referenced custom implementations filter keeps only newly needed custom implementations")
+    func referencedImplementationsFilter() {
+        var appUsingCustom = makeApp("CustomSvc")
+        appUsingCustom.implementationID = "custom.used"
+        let used = Implementation(
+            id: "custom.used", name: "Used", engine: .json, isBuiltIn: true,
+            summary: "", hint: "", defaultVersionPath: "/v", defaultHealthPath: "/h")
+        let unused = Implementation(
+            id: "custom.unused", name: "Unused", engine: .json, isBuiltIn: false,
+            summary: "", hint: "", defaultVersionPath: "/v", defaultHealthPath: "/h")
+        let already = Implementation(
+            id: "custom.existing", name: "Existing", engine: .json, isBuiltIn: false,
+            summary: "", hint: "", defaultVersionPath: "/v", defaultHealthPath: "/h")
+
+        let merged = TabBoard.referencedImplementations(
+            for: [appUsingCustom], from: [used, used, unused, already], existing: [already])
+
+        #expect(merged.map(\.id) == ["custom.used"])
+        #expect(!merged[0].isBuiltIn)
     }
 
     // MARK: - AppStore integration & persistence
@@ -204,27 +282,30 @@ struct TabBoardTests {
         let prodB = makeApp("SiteB", env: "Production")
         let mock = makeApp("Mock", env: "Local")
 
-        let v2Config = BeaconConfig(
-            tabs: [
-                BoardTab(id: portfolioID, name: "Portfolio", muted: false, applications: [prodA, prodB]),
-                BoardTab(name: "Samples", muted: true, applications: [mock]),
-            ],
-            selectedTabID: portfolioID)
-        let exported = try ConfigCodec.export(v2Config, as: .json)
-        try store.importConfig(exported, merge: false)
+        let prodExport = try ConfigCodec.export(
+            BeaconConfig(tabs: [BoardTab(name: "Portfolio", applications: [prodA, prodB])]), as: .json)
+        let prodOutcome = try store.importConfig(prodExport, into: .existing(portfolioID), mode: .replace, autoCheck: false)
+        #expect(prodOutcome.addedApps.count == 2)
+
+        let mockExport = try ConfigCodec.export(
+            BeaconConfig(tabs: [BoardTab(name: "Samples", applications: [mock])]), as: .yaml)
+        let samplesOutcome = try store.importConfig(mockExport, into: .new("Samples"), mode: .replace, autoCheck: false)
+        let samplesID = samplesOutcome.targetTabID
+        store.setMuted(true, for: samplesID)
+        store.selectTab(portfolioID)
 
         // Portfolio is active: sidebar sees only Production and 2 apps.
         #expect(store.applications.count == 2)
         #expect(store.groupKeys == ["Production"])
         #expect(store.menuBarLabel == "0/2")
         #expect(store.menuBarNeedsAttention.count == 2)
+        #expect(store.requiresReplaceConfirmation(target: .existing(portfolioID), mode: .replace))
 
         // Switching to Samples updates sidebar and resets filter.
         store.filter = .group("Production")
-        let samplesID = store.tabs[1].id
         store.selectTab(samplesID)
         #expect(store.filter == .all)
-        #expect(store.applications == [mock])
+        #expect(store.applications.map(\.name) == ["Mock"])
         #expect(store.groupKeys == ["Local"])
         // Menu bar still excludes muted Samples tab.
         #expect(store.menuBarLabel == "0/2")
@@ -247,7 +328,7 @@ struct TabBoardTests {
         #expect(reloaded.application(id: prodA.id)?.name == "SiteA")
         #expect(reloaded.menuBarSummary == "0 apps · 0 up · 0 failing")
 
-        // Exercise addTab, toggleMuted, deleteTab and merge import on AppStore.
+        // Exercise addTab, toggleMuted, deleteTab, and merge import with referenced custom implementation.
         let scratch = reloaded.addTab(name: "Scratch")
         #expect(reloaded.tabs.count == 3)
         reloaded.toggleMuted(scratch.id)
@@ -255,8 +336,25 @@ struct TabBoardTests {
         reloaded.deleteTab(scratch.id)
         #expect(reloaded.tabs.count == 2)
 
-        let extraConfig = BeaconConfig(tabs: [BoardTab(name: "Extra", applications: [makeApp("ExtraApp")])])
-        try reloaded.importConfig(try ConfigCodec.export(extraConfig, as: .yaml), merge: true)
-        #expect(reloaded.tabs.map(\.name) == ["Portfolio", "Samples", "Extra"])
+        var customApp = makeApp("ExtraApp")
+        customApp.implementationID = "custom.extra"
+        let customImpl = Implementation(
+            id: "custom.extra", name: "Extra", engine: .json, isBuiltIn: false,
+            summary: "", hint: "", defaultVersionPath: "/v", defaultHealthPath: "/h")
+        let unusedImpl = Implementation(
+            id: "custom.unused", name: "Unused", engine: .json, isBuiltIn: false,
+            summary: "", hint: "", defaultVersionPath: "/v", defaultHealthPath: "/h")
+        let extraConfig = BeaconConfig(
+            tabs: [BoardTab(name: "Extra", applications: [prodA, customApp])],
+            implementations: [customImpl, unusedImpl])
+        let mergeOutcome = try reloaded.importConfig(
+            try ConfigCodec.export(extraConfig, as: .yaml),
+            into: .existing(portfolioID),
+            mode: .merge,
+            autoCheck: false)
+        #expect(mergeOutcome.addedApps.map(\.name) == ["ExtraApp"])
+        #expect(mergeOutcome.skippedCount == 1)
+        #expect(mergeOutcome.addedImplementations.map(\.id) == ["custom.extra"])
+        #expect(reloaded.customImplementations.map(\.id) == ["custom.extra"])
     }
 }

@@ -361,21 +361,42 @@ final class AppStore: ObservableObject {
         try ConfigCodec.export(currentConfig, as: format)
     }
 
-    /// Replaces the whole configuration, or merges tabs and implementations into it.
-    func importConfig(_ text: String, merge: Bool) throws {
+    func requiresReplaceConfirmation(target: ImportTarget, mode: ImportMode) -> Bool {
+        board.requiresReplaceConfirmation(target: target, mode: mode)
+    }
+
+    /// Imports applications from `text` into a single target tab (existing or new),
+    /// replacing or merging only that tab and leaving all other tabs untouched.
+    @discardableResult
+    func importConfig(
+        _ text: String, into target: ImportTarget, mode: ImportMode, autoCheck: Bool = true
+    ) throws -> TabImportResult {
         let config = try ConfigCodec.import(text)
-        if merge {
-            board.merge(tabs: config.tabs)
-            for implementation in config.implementations where !customImplementations.contains(where: { $0.id == implementation.id }) {
-                customImplementations.append(implementation)
-            }
-        } else {
-            apply(config)
-            let validIDs = Set(allApplications.map(\.id))
-            results = results.filter { validIDs.contains($0.key) }
-            history = history.filter { validIDs.contains($0.key) }
+        var outcome = board.importApplications(config.allApplications, into: target, mode: mode)
+        let addedImplementations = TabBoard.referencedImplementations(
+            for: outcome.addedApps, from: config.implementations, existing: customImplementations)
+        customImplementations.append(contentsOf: addedImplementations)
+        outcome.addedImplementations = addedImplementations
+
+        for removedID in outcome.removedAppIDs {
+            results[removedID] = nil
+            history[removedID] = nil
         }
+        filter = .all
         saveNow()
+
+        if autoCheck, !outcome.addedApps.isEmpty {
+            let added = outcome.addedApps
+            Task {
+                await withTaskGroup(of: Void.self) { group in
+                    for app in added {
+                        group.addTask { await self.check(app) }
+                    }
+                }
+                self.persistRuntime()
+            }
+        }
+        return outcome
     }
 
     private func apply(_ config: BeaconConfig) {
