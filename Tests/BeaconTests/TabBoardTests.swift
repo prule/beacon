@@ -61,9 +61,11 @@ struct TabBoardTests {
     func renameTabRejectsBlankAndUnknown() {
         var board = TabBoard()
         let id = board.tabs[0].id
-        #expect(!board.renameTab(id: id, to: "   "))
+        let blankRenamed = board.renameTab(id: id, to: "   ")
+        #expect(!blankRenamed)
         #expect(board.tabs[0].name == BoardTab.defaultName)
-        #expect(!board.renameTab(id: UUID(), to: "Other"))
+        let unknownRenamed = board.renameTab(id: UUID(), to: "Other")
+        #expect(!unknownRenamed)
     }
 
     @Test("Switching tabs changes the active tab and active applications")
@@ -75,10 +77,12 @@ struct TabBoardTests {
         var board = TabBoard(tabs: [portfolio, samples], selectedTabID: portfolio.id)
 
         #expect(board.activeApplications == [prodApp])
-        #expect(board.selectTab(id: samples.id))
+        let switched = board.selectTab(id: samples.id)
+        #expect(switched)
         #expect(board.activeTab.id == samples.id)
         #expect(board.activeApplications == [mockApp])
-        #expect(!board.selectTab(id: UUID()))
+        let unknownSwitched = board.selectTab(id: UUID())
+        #expect(!unknownSwitched)
     }
 
     // MARK: - Delete
