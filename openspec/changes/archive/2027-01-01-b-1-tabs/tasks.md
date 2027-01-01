@@ -22,5 +22,5 @@
 
 ## 5. Verification
 
-- [ ] 5.1 Run Verify (`./run verify`, or macOS CI equivalent when on Linux) and confirm all checks and coverage gate pass
-- [ ] 5.2 Confirm draft PR CI checks are green on GitHub Actions
+- [x] 5.1 Run Verify (`./run verify`, or macOS CI equivalent when on Linux) and confirm all checks and coverage gate pass
+- [x] 5.2 Confirm draft PR CI checks are green on GitHub Actions
