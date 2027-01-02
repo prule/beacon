@@ -159,6 +159,17 @@ struct ProberTests {
         #expect(Implementation.website.formFields.map(\.key) == [.versionPath, .healthPath])
     }
 
+    @Test("Website tells the user which keys and status it reads")
+    func websiteDescription() {
+        let website = Implementation.website
+        #expect(
+            website.mappingRows.map(\.value) == [
+                "$.version ($.commit), or whichever is present", "2xx → UP  ·  anything else → DOWN",
+            ])
+        #expect(website.reads.version == "$.version ($.commit)")
+        #expect(website.reads.health == "HTTP status")
+    }
+
     @Test(
         "Website: 2xx is UP and the version shows the release, the commit, or both",
         arguments: [
