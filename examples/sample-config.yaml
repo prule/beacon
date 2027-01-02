@@ -1,7 +1,7 @@
 # A Beacon configuration you can load from Import / export config → Choose file…
 #
 # Every application names the implementation that knows how to read its responses.
-# Built-in implementation IDs: builtin.actuator, builtin.plain, builtin.json.
+# Built-in implementation IDs: builtin.actuator, builtin.plain, builtin.website, builtin.json.
 version: 1
 
 settings:

@@ -27,7 +27,8 @@ context: |
   - Grouping by environment, team, or a custom user-defined group.
   - Implementations: built-in Spring Boot Actuator (documented
     /actuator/health contract, no JSONPath), plain text (body is the value,
-    2xx is UP), JSON + JSONPath (per-application paths); plus custom ones
+    2xx is UP), website (2xx on / is
+    UP, /version.json holds version and commit), JSON + JSONPath (per-application paths); plus custom ones
     defined in-app (name + JSONPath mappings + UP/DEGRADED/DOWN value lists).
     Adding an application: pick the implementation first, then the form adapts.
   - Notifications when a service goes down; import/export of the whole config
@@ -39,7 +40,7 @@ context: |
   - ServiceApp { name, baseURL, environment, team, group, implementationID,
     versionPath, healthPath, per-app versionJSONPath / healthJSONPath / upValues,
     refreshMinutes? }
-  - Implementation { id, name, engine: actuator | plainText | json, mapping,
+  - Implementation { id, name, engine: actuator | plainText | website | json, mapping,
     mappingIsPerApplication, isBuiltIn }
   - CheckResult { state, version, components, latency, raw exchanges }
   - RefreshSettings { minutes, environments, teams, groups } — in settings.refresh.

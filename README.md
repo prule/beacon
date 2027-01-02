@@ -34,7 +34,7 @@ Run `./run` with no arguments to see every task.
 
 ## Try it locally
 
-`mocks/` holds static payloads for four fake services — one per implementation — so the whole
+`mocks/` holds static payloads for five fake services — one per implementation — so the whole
 board can be exercised with no network access.
 
 ```bash
@@ -43,7 +43,7 @@ scripts/build-app.sh --run                # in another shell
 ```
 
 Then **Import / export config → Choose file…** and pick `examples/local-mock-config.yaml`.
-Press `⌘R` and all four applications report UP with a version. To add them by hand instead, the
+Press `⌘R` and all five applications report UP with a version. To add them by hand instead, the
 server prints the implementation and paths each one needs on startup.
 
 Each URL path maps straight onto a file: `http://127.0.0.1:8099/checkout/actuator/health` is
@@ -89,12 +89,13 @@ Keyboard: `⌘R` refresh all, `⌘N` add application, `⌘T` new tab, `⇧⌘I` 
 
 ## Implementations
 
-| Implementation           | Health                                                                                                                                                                        | Version                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| **Spring Boot Actuator** | `$.status` from `/actuator/health`, including the `components` roll-up. `OUT_OF_SERVICE` renders as DEGRADED. A 503 body is still parsed, which is how Actuator reports DOWN. | `$.build.version`, falling back to `$.git.tags[0]` and `$.version` |
-| **Plain text**           | any 2xx is UP                                                                                                                                                                 | the response body, trimmed                                         |
-| **JSON + JSONPath**      | a JSONPath you supply per application, matched against your UP value list                                                                                                     | a JSONPath you supply per application                              |
-| **Custom**               | defined in-app: name, default paths, JSONPaths, and the UP / DEGRADED / DOWN value lists                                                                                      | same                                                               |
+| Implementation           | Health                                                                                                                                                                        | Version                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Spring Boot Actuator** | `$.status` from `/actuator/health`, including the `components` roll-up. `OUT_OF_SERVICE` renders as DEGRADED. A 503 body is still parsed, which is how Actuator reports DOWN. | `$.build.version`, falling back to `$.git.tags[0]` and `$.version`                               |
+| **Plain text**           | any 2xx is UP                                                                                                                                                                 | the response body, trimmed                                                                       |
+| **Website**              | any 2xx from `/` is UP                                                                                                                                                        | `version` and `commit` from `/version.json`, shown as `1.2.3 (abc1234)`, or whichever is present |
+| **JSON + JSONPath**      | a JSONPath you supply per application, matched against your UP value list                                                                                                     | a JSONPath you supply per application                                                            |
+| **Custom**               | defined in-app: name, default paths, JSONPaths, and the UP / DEGRADED / DOWN value lists                                                                                      | same                                                                                             |
 
 Values that match none of the configured lists fall back to a well-known vocabulary
 (`up/ok/healthy/green`, `degraded/warn/amber/partial`, `down/red/halted`).

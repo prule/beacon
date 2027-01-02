@@ -64,7 +64,7 @@ struct Prober {
         }
 
         switch implementation.engine {
-        case .plainText:
+        case .plainText, .website:
             if exchange.isFailure {
                 return (.down, [], "HTTP \(exchange.codeLabel)")
             }
@@ -168,6 +168,16 @@ struct Prober {
             guard !exchange.isFailure else { return nil }
             let body = exchange.body.trimmingCharacters(in: .whitespacesAndNewlines)
             return body.isEmpty ? nil : body
+
+        case .website:
+            // An SPA can answer 200 with its HTML shell here, which is not JSON and so gives no version.
+            guard !exchange.isFailure, let json = jsonObject(from: exchange.body) else { return nil }
+            func value(_ path: String) -> String? {
+                JSONPath.string(in: json, at: path).flatMap { $0.isEmpty ? nil : $0 }
+            }
+            let commit = value("$.commit")
+            guard let version = value("$.version") else { return commit }
+            return commit.map { "\(version) (\($0))" } ?? version
 
         case .actuator:
             guard let json = jsonObject(from: exchange.body) else { return nil }

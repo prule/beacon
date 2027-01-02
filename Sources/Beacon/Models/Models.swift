@@ -72,6 +72,8 @@ enum AdapterEngine: String, Codable, CaseIterable {
     case actuator
     /// Body is the value itself; HTTP status is the health.
     case plainText
+    /// Static site or SPA: HTTP status is the health, `/version.json` holds the release and commit.
+    case website
     /// Arbitrary JSON, read through JSONPath expressions.
     case json
 }
@@ -120,6 +122,11 @@ struct Implementation: Codable, Hashable, Identifiable {
                 ("VERSION", "response body, trimmed"),
                 ("HEALTH", "2xx → UP  ·  anything else → DOWN"),
             ]
+        case .website:
+            return [
+                ("VERSION", "$.version ($.commit), or whichever is present"),
+                ("HEALTH", "2xx → UP  ·  anything else → DOWN"),
+            ]
         case .json where mappingIsPerApplication:
             return [
                 ("VERSION", "per-app JSONPath"),
@@ -142,6 +149,7 @@ struct Implementation: Codable, Hashable, Identifiable {
         switch engine {
         case .actuator: return ("$.build.version", "$.status")
         case .plainText: return ("body", "HTTP status")
+        case .website: return ("$.version ($.commit)", "HTTP status")
         case .json:
             return (
                 mapping.versionJSONPath.isEmpty ? "$.build.version" : mapping.versionJSONPath,
@@ -190,6 +198,17 @@ struct Implementation: Codable, Hashable, Identifiable {
         defaultHealthPath: "/health"
     )
 
+    static let website = Implementation(
+        id: "builtin.website",
+        name: "Website",
+        engine: .website,
+        isBuiltIn: true,
+        summary: "Any 2xx from the site counts as UP. The release and commit come from /version.json.",
+        hint: "no JSONPath needed",
+        defaultVersionPath: "/version.json",
+        defaultHealthPath: "/"
+    )
+
     static let jsonPath = Implementation(
         id: "builtin.json",
         name: "JSON + JSONPath",
@@ -206,7 +225,7 @@ struct Implementation: Codable, Hashable, Identifiable {
         mappingIsPerApplication: true
     )
 
-    static let builtIns: [Implementation] = [.actuator, .plainText, .jsonPath]
+    static let builtIns: [Implementation] = [.actuator, .plainText, .website, .jsonPath]
 }
 
 /// The endpoint fields an implementation can ask for.

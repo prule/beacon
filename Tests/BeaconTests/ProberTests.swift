@@ -145,6 +145,91 @@ struct ProberTests {
         #expect(result.version == nil)
     }
 
+    // MARK: - Website
+
+    private var website: ServiceApp {
+        app(.website, health: Implementation.website.defaultHealthPath, version: Implementation.website.defaultVersionPath)
+    }
+
+    @Test("Website is a built-in that defaults to / and /version.json and asks for no JSONPath")
+    func websiteDefaults() {
+        #expect(Implementation.builtIns.contains(.website))
+        #expect(Implementation.website.defaultHealthPath == "/")
+        #expect(Implementation.website.defaultVersionPath == "/version.json")
+        #expect(Implementation.website.formFields.map(\.key) == [.versionPath, .healthPath])
+    }
+
+    @Test("Website tells the user which keys and status it reads")
+    func websiteDescription() {
+        let website = Implementation.website
+        #expect(
+            website.mappingRows.map(\.value) == [
+                "$.version ($.commit), or whichever is present", "2xx → UP  ·  anything else → DOWN",
+            ])
+        #expect(website.reads.version == "$.version ($.commit)")
+        #expect(website.reads.health == "HTTP status")
+    }
+
+    @Test(
+        "Website: 2xx is UP and the version shows the release, the commit, or both",
+        arguments: [
+            (#"{"version":"1.2.3","commit":"abc1234","builtAt":"2027-01-01T00:00:00Z"}"#, "1.2.3 (abc1234)"),
+            (#"{"version":"1.2.3"}"#, "1.2.3"),
+            (#"{"version":"1.2.3","commit":""}"#, "1.2.3"),
+            (#"{"commit":"abc1234"}"#, "abc1234"),
+            (#"{"version":"","commit":"abc1234"}"#, "abc1234"),
+        ])
+    func websiteVersion(body: String, expected: String) async {
+        StubProtocol.stub(base + "/", .init(body: "<html></html>"))
+        StubProtocol.stub(base + "/version.json", .init(body: body))
+
+        let result = await prober.check(website, using: .website)
+
+        #expect(result.state == .up)
+        #expect(result.version == expected)
+    }
+
+    @Test(
+        "Website: a missing, invalid or failing /version.json leaves it UP with no version",
+        arguments: [
+            StubProtocol.Reply(status: 404, body: "not found"),
+            StubProtocol.Reply(status: 404, body: #"{"version":"error page"}"#),
+            StubProtocol.Reply(body: "<html>SPA shell</html>"),
+            StubProtocol.Reply(body: "{}"),
+            StubProtocol.Reply(error: .timedOut),
+        ])
+    func websiteWithoutVersion(reply: StubProtocol.Reply) async {
+        StubProtocol.stub(base + "/", .init(body: "<html></html>"))
+        StubProtocol.stub(base + "/version.json", reply)
+
+        let result = await prober.check(website, using: .website)
+
+        #expect(result.state == .up)
+        #expect(result.error == nil)
+        #expect(result.version == nil)
+    }
+
+    @Test("Website: non-2xx on / is DOWN")
+    func websiteDown() async {
+        StubProtocol.stub(base + "/", .init(status: 503, body: "unavailable"))
+
+        let result = await prober.check(website, using: .website)
+
+        #expect(result.state == .down)
+        #expect(result.error == "HTTP 503")
+    }
+
+    @Test("Website: a network error on / is DOWN even when /version.json answers")
+    func websiteUnreachable() async {
+        StubProtocol.stub(base + "/", .init(error: .cannotConnectToHost))
+        StubProtocol.stub(base + "/version.json", .init(body: #"{"version":"1.2.3"}"#))
+
+        let result = await prober.check(website, using: .website)
+
+        #expect(result.state == .down)
+        #expect(result.error == "connect ECONNREFUSED")
+    }
+
     // MARK: - JSON + JSONPath
 
     @Test("Per-application JSONPath mapping reads health and version")
