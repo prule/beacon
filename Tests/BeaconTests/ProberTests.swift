@@ -151,11 +151,12 @@ struct ProberTests {
         app(.website, health: Implementation.website.defaultHealthPath, version: Implementation.website.defaultVersionPath)
     }
 
-    @Test("Website is a built-in that defaults to / and /version.json")
+    @Test("Website is a built-in that defaults to / and /version.json and asks for no JSONPath")
     func websiteDefaults() {
         #expect(Implementation.builtIns.contains(.website))
         #expect(Implementation.website.defaultHealthPath == "/")
         #expect(Implementation.website.defaultVersionPath == "/version.json")
+        #expect(Implementation.website.formFields.map(\.key) == [.versionPath, .healthPath])
     }
 
     @Test(
