@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7d57" />
+      <stop offset="1" stop-color="#c93517" />
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" />
+  <!-- Light beams -->
+  <path d="M452 352 196 262v180zM572 352l256-90v180z" fill="#ffd9a0" />
+  <!-- Lighthouse: roof, lamp room, gallery, striped tower, base -->
+  <path d="M512 210 604 300H420z" fill="#5c1408" />
+  <rect x="444" y="300" width="136" height="104" fill="#ffb627" />
+  <rect x="404" y="404" width="216" height="40" rx="20" fill="#5c1408" />
+  <path d="M440 444h144l44 316H396z" fill="#ffffff" />
+  <path d="M428.300 528h167.400l12.500 90H415.800z" fill="#a92c15" />
+  <rect x="348" y="760" width="328" height="52" rx="26" fill="#5c1408" />
+</svg>
