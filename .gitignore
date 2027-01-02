@@ -11,3 +11,6 @@ mocks/**/*.disabled
 
 # Coverage written by ./run coverage
 coverage/
+
+# Session event logs; they hold prompt text.
+logs/
