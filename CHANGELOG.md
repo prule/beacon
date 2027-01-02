@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/prule/beacon/compare/v1.4.0...v1.5.0) (2027-01-02)
+
+
+### Features
+
+* **probing:** monitor websites with their release and commit ([#35](https://github.com/prule/beacon/issues/35)) ([9968632](https://github.com/prule/beacon/commit/9968632e6577a4075e69fa7a6c56489d50d5eb2e))
+
 ## [1.4.0](https://github.com/prule/beacon/compare/v1.3.0...v1.4.0) (2027-01-02)
 
 
