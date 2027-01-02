@@ -13,4 +13,4 @@
 ## 3. Verification
 
 - [x] 3.1 Run Verify (`CLAUDE.md`), or on Linux the parts that run there, leaving the rest to CI
-- [ ] 3.2 Confirm the draft PR's CI checks are green
+- [x] 3.2 Confirm the draft PR's CI checks are green

@@ -11,7 +11,7 @@ no network access to real services.
 
 ### Requirement: Mock payload fixtures for every built-in implementation
 
-The repository SHALL contain a `mocks/` directory of static response payloads whose file paths mirror the HTTP paths they are served at, covering the Actuator, plain-text, generic-JSON, and custom-mapping implementations.
+The repository SHALL contain a `mocks/` directory of static response payloads whose file paths mirror the HTTP paths they are served at, covering the Actuator, plain-text, generic-JSON, website, and custom-mapping implementations.
 
 #### Scenario: Actuator fixtures parse as Actuator responses
 
@@ -33,6 +33,11 @@ The repository SHALL contain a `mocks/` directory of static response payloads wh
 
 - **WHEN** the custom mock service's status fixture is read
 - **THEN** `$.release.tag` and `$.state.overall` both resolve, with `$.state.overall` set to a value the custom implementation maps to UP
+
+#### Scenario: Website fixtures
+
+- **WHEN** the website mock service's fixtures are read
+- **THEN** there is an HTML page, and `version.json` has a non-empty `version` and `commit`
 
 ### Requirement: Local static mock server script
 
@@ -76,7 +81,7 @@ The repository SHALL provide `examples/local-mock-config.yaml`, a Beacon configu
 #### Scenario: All implementations represented
 
 - **WHEN** the configured applications are inspected
-- **THEN** `builtin.actuator`, `builtin.plain`, `builtin.json`, and a custom JSON implementation are each used by at least one application
+- **THEN** `builtin.actuator`, `builtin.plain`, `builtin.json`, `builtin.website`, and a custom JSON implementation are each used by at least one application
 
 #### Scenario: Probing a running mock
 
