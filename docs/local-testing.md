@@ -16,20 +16,21 @@ scripts/build-app.sh --run      # terminal 2 — builds and launches Beacon.app
 ```
 
 In the app: **Import / export config → Choose file…** → `examples/local-mock-config.yaml`,
-then `⌘R`. Four applications appear, all UP, each with a version:
+then `⌘R`. Five applications appear, all UP, each with a version:
 
 To add them by hand instead, the server's startup banner prints exactly what each service needs
 in **Add application** — implementation, version and health paths, and the JSONPaths and UP
 values where the implementation asks for them. Pass `--quiet` for just the base URLs.
 
-| Application     | Implementation           | Version shown    |
-| --------------- | ------------------------ | ---------------- |
-| Checkout API    | Spring Boot Actuator     | `3.7.1`          |
-| Web Storefront  | Plain text               | `4.12.0`         |
-| Search Indexer  | JSON + JSONPath          | `2.4.9`          |
-| Payments Ledger | Custom (`custom.ledger`) | `ledger-v2.18.3` |
+| Application     | Implementation           | Version shown     |
+| --------------- | ------------------------ | ----------------- |
+| Checkout API    | Spring Boot Actuator     | `3.7.1`           |
+| Web Storefront  | Plain text               | `4.12.0`          |
+| Portfolio Site  | Website                  | `1.2.3 (abc1234)` |
+| Search Indexer  | JSON + JSONPath          | `2.4.9`           |
+| Payments Ledger | Custom (`custom.ledger`) | `ledger-v2.18.3`  |
 
-Two are in Production and two in Staging, so the grouping controls have something to do.
+Three are in Production and two in Staging, so the grouping controls have something to do.
 
 ## How the mock server works
 
@@ -41,12 +42,14 @@ path is the file path:**
 http://127.0.0.1:8099/checkout/actuator/health   →   mocks/checkout/actuator/health
 ```
 
-Fixture files deliberately have **no extension**, so the served path matches the real service
-path exactly with no rewriting. That means `Content-Type` comes back as
+Fixture files have an extension **only when the real path does**, so the served path matches the real
+service path exactly with no rewriting. Without one, `Content-Type` comes back as
 `application/octet-stream`, which is fine: `Prober` parses response bodies as text/JSON and
 never looks at the header.
 
 A path with no file behind it returns **404** — which is the whole basis of the down/up toggle.
+A directory is the exception: without an `index.html` it returns a 200 listing, so the mock website's
+health path is `/index.html`, not the `/` a real site uses.
 
 Move the server with `--port 9000` or `BEACON_MOCK_PORT=9000`. The config file can't
 interpolate, so if you change the port you must also edit the `baseURL`s in
@@ -74,7 +77,7 @@ a previous run was interrupted. `--all up` fixes it.
 
 ## What each state exercises
 
-- **DOWN via 404** — the toggle. All three engines treat a 404 as down: plain-text and generic
+- **DOWN via 404** — the toggle. Every engine treats a 404 as down: plain-text, website and generic
   JSON on the status code, Actuator because a 404 body is not Actuator JSON.
 - **DOWN via unreachable** — stop the mock server entirely (Ctrl-C) and refresh. Beacon reports
   a connection error rather than an HTTP status, which is a different code path from the 404.

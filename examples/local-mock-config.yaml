@@ -66,6 +66,21 @@ applications:
     healthJSONPath: ""
     upValues: ""
 
+  # Website — 2xx is the health, version.json holds the release and commit. A real site uses
+  # healthPath "/"; the mock server answers that with a 200 directory listing even when toggled down.
+  - id: 3B7B2E3F-0005-4A00-9000-000000000005
+    name: Portfolio Site
+    baseURL: "http://127.0.0.1:8099/portfolio"
+    environment: Production
+    team: Web
+    group: Tier 2
+    implementationID: builtin.website
+    versionPath: /version.json
+    healthPath: /index.html
+    versionJSONPath: ""
+    healthJSONPath: ""
+    upValues: ""
+
   # Generic JSON — the JSONPaths live on the application.
   - id: 3B7B2E3F-0003-4A00-9000-000000000003
     name: Search Indexer
